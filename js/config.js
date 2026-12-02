@@ -211,7 +211,7 @@ export const CONFIG = {
         badge: 'Step-by-step guide',
         title: 'How to Login',
         lead: 'Sign in to Adobe Express in under two minutes using your school Student ID.',
-        body: 'Watch this quick walkthrough for beginners to see how to sign in to Adobe Express on your school computer, Chromebook, tablet, or phone. Find your official Student ID and password in the section right below, then follow along to start creating.',
+        body: 'Watch this quick walkthrough for beginners to see how to sign in to Adobe Express on your school computer, Chromebook, tablet, or phone. Get your Adobe Express official Student ID and password from your School Teacher.',
         cta: 'Go to Adobe Express Login',
         videoTitle: 'Fast Adobe Express Login Guide for Beginners!',
         videoUrl: VIDEOS.studentLogin,

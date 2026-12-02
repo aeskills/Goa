@@ -86,16 +86,78 @@ export function Navbar() {
     href: CONFIG.links.youtubeChannel,
     target: '_blank',
     rel: 'noopener noreferrer',
-    'aria-label': 'Subscribe and watch tutorials on YouTube (opens in a new tab)',
+    'aria-label': 'YouTube Tutorials — Subscribe on YouTube to explore Adobe Express independently (opens in a new tab)',
+    'aria-describedby': 'yt-tutorials-callout',
   },
   h('span', { class: 'header-yt-icon', 'aria-hidden': 'true' }, icon('play', { size: 11 })),
   h('span', null, 'YouTube Tutorials'));
+
+  const ytCloseBtn = h('button', {
+    type: 'button',
+    class: 'yt-callout-close',
+    'aria-label': 'Dismiss YouTube tip',
+  }, '×');
+
+  const ytCallout = h('div', {
+    id: 'yt-tutorials-callout',
+    class: 'yt-callout',
+    role: 'tooltip',
+  },
+  h('span', { class: 'yt-callout-arrow', 'aria-hidden': 'true' }),
+  h('span', { class: 'yt-callout-dot', 'aria-hidden': 'true' }),
+  h('span', { class: 'yt-callout-text' }, 'Subscribe on YouTube to explore Adobe Express independently.'),
+  ytCloseBtn);
+
+  const ytWrap = h('div', { class: 'header-yt-wrap' }, youtubeBtn, ytCallout);
+
+  // Show the pointing welcome callout shortly after a visitor arrives on the portal
+  let ytAutoHideTimer = null;
+  let ytDismissedManually = false;
+
+  function hideArrivalCallout() {
+    ytWrap.classList.remove('is-callout-open');
+    if (ytAutoHideTimer) {
+      clearTimeout(ytAutoHideTimer);
+      ytAutoHideTimer = null;
+    }
+  }
+
+  ytCloseBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    ytDismissedManually = true;
+    hideArrivalCallout();
+  });
+
+  youtubeBtn.addEventListener('click', () => {
+    ytDismissedManually = true;
+    hideArrivalCallout();
+  });
+
+  ytWrap.addEventListener('mouseenter', () => {
+    if (ytAutoHideTimer) {
+      clearTimeout(ytAutoHideTimer);
+      ytAutoHideTimer = null;
+    }
+  });
+
+  ytWrap.addEventListener('mouseleave', () => {
+    if (ytWrap.classList.contains('is-callout-open')) {
+      ytAutoHideTimer = setTimeout(hideArrivalCallout, 2500);
+    }
+  });
+
+  setTimeout(() => {
+    if (ytDismissedManually) return;
+    ytWrap.classList.add('is-callout-open');
+    ytAutoHideTimer = setTimeout(hideArrivalCallout, 7500);
+  }, 550);
 
   const header = h('header', { class: 'app-header' },
     h('div', { class: 'header-container' },
       brandLink,
       desktopNav,
-      h('div', { class: 'header-right' }, youtubeBtn, headerSwitch, menuBtn)));
+      h('div', { class: 'header-right' }, ytWrap, headerSwitch, menuBtn)));
 
   /* ---------- Drawer ---------- */
   const drawerClose = h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Close menu' }, icon('x', { size: 22 }));

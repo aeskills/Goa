@@ -468,22 +468,38 @@ export default function renderStudentActivities({ standalone = true } = {}) {
     openCertificatePopup({ studentName, schoolName, studentClass, section, refId });
   });
 
-  // AIM Portal Capsule Banner (directly below Student Activities)
+  // AIM Portal Capsule Banner (high-visibility spotlight directly below Student Activities)
   const aimCapsule = h('div', { class: 'aim-capsule-banner' },
     h('div', { class: 'aim-capsule-left' },
       h('span', { class: 'aim-capsule-star', 'aria-hidden': 'true' }, '⭐'),
       h('div', { class: 'aim-capsule-copy' },
         h('div', { class: 'aim-capsule-title-row' },
-          h('strong', { class: 'aim-capsule-heading' }, 'AIM — Activity Implementation Plan'),
+          h('strong', { class: 'aim-capsule-heading' }, 'To Explore more activities, Visit AIM'),
           h('span', { class: 'aim-capsule-tag' }, 'MORE STUDENT ACTIVITIES')),
         h('p', { class: 'aim-capsule-text' },
-          'For Activities Visit the AIM - Activity Implementation Plan Portal.'))),
+          'AIM — Activity Implementation Plan Portal'))),
     h('a', {
       class: 'aim-capsule-btn',
       href: CONFIG.links.aim,
       target: '_blank',
       rel: 'noopener noreferrer',
     }, h('span', null, 'Click Here'), icon('external', { size: 15 })));
+
+  // Spotlight entrance + shimmer highlight as soon as user scrolls to the AIM banner
+  if (typeof IntersectionObserver !== 'undefined') {
+    const aimObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          aimCapsule.classList.add('is-spotlight');
+        } else {
+          aimCapsule.classList.remove('is-spotlight');
+        }
+      });
+    }, { threshold: 0.35 });
+    aimObserver.observe(aimCapsule);
+  } else {
+    aimCapsule.classList.add('is-spotlight');
+  }
 
   return h('section', { class: 'why-login-section student-activities-view', id: 'student-activities' },
     header,
