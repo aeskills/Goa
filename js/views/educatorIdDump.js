@@ -39,9 +39,8 @@ function formatTabsSummary(sortedGrades) {
 export default function renderEducatorIdDump({ standalone = false } = {}) {
   let selectedDistrict = 'North Goa';
   let selectedSchool = null;
-  // Default to All Classes (4–12) selected so whole-school download works in 1 click,
-  // while teachers can also clear or toggle individual/multiple classes freely.
-  const selectedGrades = new Set(ALL_GRADES);
+  // Start with no classes pre-selected — let the teacher pick specific classes or click "Select All Classes (4–12)".
+  const selectedGrades = new Set();
 
   const header = standalone
     ? h('section', { class: 'page-header' },
@@ -173,8 +172,8 @@ export default function renderEducatorIdDump({ standalone = false } = {}) {
 
   const selectAllBtn = h('button', {
     type: 'button',
-    class: 'select-all-classes-btn is-selected',
-    'aria-pressed': 'true',
+    class: 'select-all-classes-btn',
+    'aria-pressed': 'false',
     onClick: () => {
       clearMessage();
       if (selectedGrades.size === ALL_GRADES.length) {
@@ -191,6 +190,7 @@ export default function renderEducatorIdDump({ standalone = false } = {}) {
   const clearClassesBtn = h('button', {
     type: 'button',
     class: 'clear-classes-btn',
+    hidden: true,
     onClick: () => {
       clearMessage();
       selectedGrades.clear();
@@ -206,8 +206,8 @@ export default function renderEducatorIdDump({ standalone = false } = {}) {
   ...ALL_GRADES.map((g) => {
     const btn = h('button', {
       type: 'button',
-      class: 'grade-pill-btn multi-grade-pill is-selected',
-      'aria-pressed': 'true',
+      class: 'grade-pill-btn multi-grade-pill',
+      'aria-pressed': 'false',
       onClick: () => {
         clearMessage();
         if (selectedGrades.has(g)) selectedGrades.delete(g);
@@ -232,16 +232,20 @@ export default function renderEducatorIdDump({ standalone = false } = {}) {
     if (allSelected) {
       countBadge.textContent = 'All 9 Classes Selected';
       countBadge.className = 'class-count-badge is-all';
+      countBadge.hidden = false;
     } else if (count === 0) {
       countBadge.textContent = '0 Selected';
       countBadge.className = 'class-count-badge is-empty';
+      countBadge.hidden = true;
     } else if (count === 1) {
       const only = getSortedGrades(selectedGrades)[0];
       countBadge.textContent = `Class ${only} Selected`;
       countBadge.className = 'class-count-badge is-partial';
+      countBadge.hidden = false;
     } else {
       countBadge.textContent = `${count} Classes Selected`;
       countBadge.className = 'class-count-badge is-partial';
+      countBadge.hidden = false;
     }
 
     gradeButtons.forEach((btn, g) => {
@@ -291,8 +295,11 @@ export default function renderEducatorIdDump({ standalone = false } = {}) {
       const filename = buildWorkbookFilename(selectedSchool.district, selectedSchool.name, sorted);
       filePreviewText.textContent = `${filename}  (${tabsText})`;
       filePreviewText.classList.add('is-ready');
+    } else if (!selectedSchool && sorted.length === 0) {
+      filePreviewText.textContent = 'Select your school and classes (or Select All) to prepare Excel workbook';
+      filePreviewText.classList.remove('is-ready');
     } else if (sorted.length === 0) {
-      filePreviewText.textContent = 'Select at least one class in Step 3 to prepare Excel workbook';
+      filePreviewText.textContent = 'Select one or more classes (or Select All) in Step 3 to prepare Excel workbook';
       filePreviewText.classList.remove('is-ready');
     } else {
       filePreviewText.textContent = `Select your school in Step 2 to prepare Excel workbook (${tabsText})`;
@@ -334,12 +341,12 @@ export default function renderEducatorIdDump({ standalone = false } = {}) {
 
   function resetForm() {
     selectedSchool = null;
-    ALL_GRADES.forEach((g) => selectedGrades.add(g));
+    selectedGrades.clear();
     clearMessage();
     renderSchoolSummary();
     schoolSelectApi.clear({ focus: false });
     syncClassUi();
-    toast('Selection reset to All Classes (4–12).', 'info');
+    toast('Selection reset.', 'info');
   }
 
   async function handleDownloadExcel() {
