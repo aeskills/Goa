@@ -1,0 +1,19 @@
+# Local scratch & temporary verification screenshots
+scratch/
+*.log
+.DS_Store
+Thumbs.db
+_cert_preview_tmp.html
+bottom_no_footer.png
+fullscreen_verified.png
+goa_map_banner.png
+layout_verified.png
+screenshot_*.png
+assets/img/hero_spicy_preview.png
+assets/img/side_by_side_*.png
+
+# Raw source docs, large duplicate media, and sensitive source spreadsheets in data/mock/
+data/mock/*.xlsx
+data/mock/*.pdf
+data/mock/*.mp4
+data/mock/*.jpeg

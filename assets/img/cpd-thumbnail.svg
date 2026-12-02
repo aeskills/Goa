@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <linearGradient id="cpdBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="40%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <linearGradient id="cpdAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="badgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#eb1000"/>
+      <stop offset="100%" stop-color="#7b2ff7"/>
+    </linearGradient>
+    <radialGradient id="glowIndigo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#4f46e5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowViolet" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowRedSmall" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#eb1000" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#eb1000" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="cpdGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255, 255, 255, 0.05)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="640" height="360" fill="url(#cpdBg)"/>
+  <rect width="640" height="360" fill="url(#cpdGrid)"/>
+
+  <!-- Glowing background orbs -->
+  <circle cx="560" cy="80" r="150" fill="url(#glowIndigo)"/>
+  <circle cx="80" cy="300" r="140" fill="url(#glowViolet)"/>
+  <circle cx="580" cy="300" r="110" fill="url(#glowRedSmall)"/>
+
+  <!-- Decorative geometric rings -->
+  <circle cx="520" cy="180" r="120" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1.5" stroke-dasharray="6,6"/>
+  <circle cx="520" cy="180" r="85" fill="none" stroke="rgba(99, 102, 241, 0.25)" stroke-width="2"/>
+  <circle cx="520" cy="180" r="50" fill="url(#cpdAccent)" opacity="0.15"/>
+
+  <!-- Teacher / Educator Icon Graphic -->
+  <g transform="translate(488, 148)">
+    <!-- Graduation Cap & Certificate Silhouette -->
+    <path d="M 32 8 L 60 22 L 32 36 L 4 22 Z" fill="#a5b4fc" opacity="0.9"/>
+    <path d="M 14 27 L 14 44 C 14 50 50 50 50 44 L 50 27" fill="none" stroke="#c7d2fe" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 54 25 L 54 48 L 57 48 L 57 26.5 Z" fill="#fbcfe8"/>
+    <circle cx="55.5" cy="50" r="3" fill="#f43f5e"/>
+  </g>
+
+  <!-- Top Category Badge -->
+  <rect x="44" y="44" width="180" height="28" rx="14" fill="url(#badgeGrad)"/>
+  <text x="134" y="62" font-family="'Inter', -apple-system, sans-serif" font-size="11" font-weight="700" fill="#ffffff" letter-spacing="1" text-anchor="middle">OFFICIAL GOA CPD</text>
+
+  <!-- Main Headline -->
+  <text x="44" y="118" font-family="'Inter', -apple-system, sans-serif" font-size="28" font-weight="800" fill="#ffffff" letter-spacing="-0.5">Continuous Professional</text>
+  <text x="44" y="152" font-family="'Inter', -apple-system, sans-serif" font-size="28" font-weight="800" fill="#ffffff" letter-spacing="-0.5">Development (CPD)</text>
+
+  <!-- Subtitle -->
+  <text x="44" y="190" font-family="'Inter', -apple-system, sans-serif" font-size="14" font-weight="400" fill="#cbd5e1">Accredited teacher training for Adobe Express pedagogy,</text>
+  <text x="44" y="210" font-family="'Inter', -apple-system, sans-serif" font-size="14" font-weight="400" fill="#cbd5e1">classroom workflows, and creative AI integration.</text>
+
+  <!-- Feature Tags / Pills -->
+  <g transform="translate(44, 252)">
+    <rect x="0" y="0" width="135" height="32" rx="16" fill="rgba(255, 255, 255, 0.12)" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1"/>
+    <text x="67" y="20" font-family="'Inter', -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#f8fafc" text-anchor="middle">🎓 Certification</text>
+
+    <rect x="145" y="0" width="130" height="32" rx="16" fill="rgba(255, 255, 255, 0.12)" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1"/>
+    <text x="210" y="20" font-family="'Inter', -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#f8fafc" text-anchor="middle">⚡ Self-Paced</text>
+
+    <rect x="285" y="0" width="145" height="32" rx="16" fill="rgba(255, 255, 255, 0.12)" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1"/>
+    <text x="357" y="20" font-family="'Inter', -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#f8fafc" text-anchor="middle">✨ Free for Teachers</text>
+  </g>
+
+  <!-- Bottom Accent Bar -->
+  <rect x="0" y="354" width="640" height="6" fill="url(#badgeGrad)"/>
+</svg>

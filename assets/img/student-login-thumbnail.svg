@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="48%" stop-color="#ede9fe"/>
+      <stop offset="100%" stop-color="#ffe4e6"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#eb1000"/>
+      <stop offset="100%" stop-color="#7b2ff7"/>
+    </linearGradient>
+    <linearGradient id="btn" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#eb1000"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#1e1b4b" flood-opacity="0.22"/>
+    </filter>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <circle cx="980" cy="340" r="350" fill="url(#glow)"/>
+  <circle cx="140" cy="640" r="200" fill="#bae6fd" opacity="0.45"/>
+
+  <!-- ===== LEFT: Headline & Steps ===== -->
+  <g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+    <!-- Badge -->
+    <rect x="70" y="76" width="266" height="46" rx="23" fill="#ffffff" filter="url(#softShadow)"/>
+    <circle cx="100" cy="99" r="11" fill="#5448ff"/>
+    <text x="122" y="106" font-size="19" font-weight="800" fill="#0f172a" letter-spacing="1.4">FOR STUDENTS</text>
+
+    <text x="70" y="206" font-size="64" font-weight="900" fill="#0f172a" letter-spacing="-1.5">How to Login</text>
+    <text x="70" y="280" font-size="64" font-weight="900" fill="url(#red)" letter-spacing="-1.5">Adobe Express</text>
+    <text x="70" y="334" font-size="27" font-weight="700" fill="#334155">Fast login guide for beginners</text>
+
+    <!-- Steps -->
+    <g font-size="23" font-weight="700" fill="#1e293b">
+      <circle cx="92" cy="406" r="20" fill="#eb1000"/>
+      <text x="92" y="414" font-size="20" font-weight="900" fill="#ffffff" text-anchor="middle">1</text>
+      <text x="128" y="414">Get your Student ID &amp; Password</text>
+
+      <circle cx="92" cy="462" r="20" fill="#c026d3"/>
+      <text x="92" y="470" font-size="20" font-weight="900" fill="#ffffff" text-anchor="middle">2</text>
+      <text x="128" y="470">Open Adobe Express &amp; tap Sign in</text>
+
+      <circle cx="92" cy="518" r="20" fill="#5448ff"/>
+      <text x="92" y="526" font-size="20" font-weight="900" fill="#ffffff" text-anchor="middle">3</text>
+      <text x="128" y="526">Choose School Account &amp; create!</text>
+    </g>
+
+    <!-- Goa tag -->
+    <rect x="70" y="586" width="465" height="54" rx="27" fill="#0f172a"/>
+    <text x="302.5" y="621" font-size="21" font-weight="800" fill="#ffffff" text-anchor="middle">Goa <tspan fill="#ff4d3d">X</tspan> Adobe Express for Education</text>
+  </g>
+
+  <!-- ===== RIGHT: Clean Adobe Express Sign-in Card Mockup ===== -->
+  <g transform="translate(690 98) rotate(2)" filter="url(#shadow)" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+    <rect x="0" y="0" width="510" height="480" rx="24" fill="#ffffff"/>
+    <!-- Browser bar -->
+    <path d="M0 24 a24 24 0 0 1 24 -24 h462 a24 24 0 0 1 24 24 v28 h-510 z" fill="#f1f5f9"/>
+    <circle cx="28" cy="26" r="7" fill="#ff5f57"/>
+    <circle cx="50" cy="26" r="7" fill="#febc2e"/>
+    <circle cx="72" cy="26" r="7" fill="#28c840"/>
+    <rect x="100" y="14" width="320" height="24" rx="12" fill="#ffffff"/>
+    <text x="118" y="31" font-size="13" fill="#64748b">new.express.adobe.com</text>
+
+    <!-- Sign-in UI inside browser -->
+    <rect x="44" y="84" width="422" height="356" rx="18" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+    <rect x="76" y="114" width="38" height="38" rx="10" fill="url(#red)"/>
+    <text x="95" y="140" font-size="20" font-weight="900" fill="#ffffff" text-anchor="middle">Ex</text>
+    <text x="128" y="141" font-size="22" font-weight="800" fill="#0f172a">Sign in to Adobe Express</text>
+
+    <text x="76" y="186" font-size="14" font-weight="700" fill="#475569">STUDENT EMAIL ID</text>
+    <rect x="76" y="198" width="358" height="46" rx="10" fill="#ffffff" stroke="#5448ff" stroke-width="2.5"/>
+    <text x="96" y="227" font-size="16" font-weight="600" fill="#0f172a">student@ngoaedu.org</text>
+
+    <text x="76" y="274" font-size="14" font-weight="700" fill="#475569">PASSWORD</text>
+    <rect x="76" y="286" width="358" height="46" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="96" y="316" font-size="20" font-weight="800" fill="#334155">•••••••••</text>
+
+    <!-- Continue button -->
+    <rect x="76" y="356" width="358" height="50" rx="25" fill="url(#btn)"/>
+    <text x="255" y="388" font-size="18" font-weight="800" fill="#ffffff" text-anchor="middle">Continue to Adobe Express →</text>
+  </g>
+
+  <!-- Quick Guide Badge -->
+  <g transform="translate(1155 605) rotate(-8)" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+    <circle r="58" fill="#5448ff" filter="url(#softShadow)"/>
+    <circle r="48" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="5 5"/>
+    <text y="-2" font-size="24" font-weight="900" fill="#ffffff" text-anchor="middle">2 MIN</text>
+    <text y="20" font-size="12" font-weight="800" fill="#e0e7ff" text-anchor="middle" letter-spacing="1">QUICK GUIDE</text>
+  </g>
+</svg>

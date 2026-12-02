@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="48%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#581c87"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#eb1000"/>
+      <stop offset="55%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#eb1000" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#eb1000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#fb923c"/>
+    </linearGradient>
+    <linearGradient id="card2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="card3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+    </pattern>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <circle cx="1050" cy="180" r="320" fill="url(#glow1)"/>
+  <circle cx="220" cy="580" r="280" fill="url(#glow2)"/>
+
+  <!-- Left Content -->
+  <g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+    <!-- Top Pill -->
+    <rect x="72" y="76" width="330" height="44" rx="22" fill="url(#accent)"/>
+    <text x="237" y="105" font-size="18" font-weight="800" fill="#ffffff" letter-spacing="1.4" text-anchor="middle">ADOBE EDUCATION SPOTLIGHT</text>
+
+    <!-- Headline -->
+    <text x="72" y="210" font-size="60" font-weight="900" fill="#ffffff" letter-spacing="-1.2">Adobe Express</text>
+    <text x="72" y="278" font-size="60" font-weight="900" fill="#fca5a5" letter-spacing="-1.2">for Education</text>
+
+    <!-- Subtitle -->
+    <text x="72" y="340" font-size="25" font-weight="500" fill="#e2e8f0">Design posters, edit videos, build presentations,</text>
+    <text x="72" y="376" font-size="25" font-weight="500" fill="#e2e8f0">and explore safe generative AI — free for students.</text>
+
+    <!-- Feature Chips -->
+    <g font-size="20" font-weight="700" fill="#f8fafc">
+      <rect x="72" y="424" width="248" height="48" rx="24" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.22)"/>
+      <text x="196" y="455" text-anchor="middle">🎨 Posters &amp; Slides</text>
+
+      <rect x="336" y="424" width="236" height="48" rx="24" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.22)"/>
+      <text x="454" y="455" text-anchor="middle">🎬 Video Stories</text>
+
+      <rect x="72" y="488" width="268" height="48" rx="24" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.22)"/>
+      <text x="206" y="519" text-anchor="middle">✨ Safe Creative AI</text>
+
+      <rect x="356" y="488" width="230" height="48" rx="24" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.22)"/>
+      <text x="471" y="519" text-anchor="middle">🔒 100% Ad-Free</text>
+    </g>
+
+    <!-- Bottom CTA Pill -->
+    <rect x="72" y="584" width="320" height="58" rx="29" fill="#ffffff" filter="url(#shadow)"/>
+    <text x="232" y="621" font-size="22" font-weight="800" fill="#0f172a" text-anchor="middle">Open Official Guide  ↗</text>
+  </g>
+
+  <!-- Right Side: Layered Document / Creative Showcase Mockup -->
+  <g transform="translate(720 110)" filter="url(#shadow)" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+    <!-- Back tilted card -->
+    <rect x="40" y="-12" width="420" height="500" rx="26" fill="#312e81" transform="rotate(5 250 250)" opacity="0.75"/>
+    <!-- Main Document Sheet -->
+    <rect x="10" y="0" width="440" height="500" rx="24" fill="#ffffff"/>
+    <!-- Top Gradient Bar -->
+    <path d="M10 24 a24 24 0 0 1 24 -24 h392 a24 24 0 0 1 24 24 v14 h-440 z" fill="url(#accent)"/>
+
+    <!-- Document Header -->
+    <rect x="38" y="64" width="136" height="28" rx="14" fill="#fee2e2"/>
+    <text x="106" y="83" font-size="13" font-weight="800" fill="#eb1000" text-anchor="middle">STUDENT GUIDE</text>
+
+    <text x="38" y="132" font-size="26" font-weight="900" fill="#0f172a">Why Log In to</text>
+    <text x="38" y="164" font-size="26" font-weight="900" fill="#0f172a">Adobe Express?</text>
+
+    <!-- 3 Visual Feature Blocks inside the doc -->
+    <rect x="38" y="192" width="184" height="128" rx="16" fill="url(#card1)"/>
+    <text x="56" y="246" font-size="34">🎨</text>
+    <text x="56" y="284" font-size="16" font-weight="800" fill="#ffffff">Templates</text>
+    <text x="56" y="304" font-size="12" fill="rgba(255,255,255,0.9)">Posters &amp; Projects</text>
+
+    <rect x="236" y="192" width="184" height="128" rx="16" fill="url(#card2)"/>
+    <text x="254" y="246" font-size="34">✨</text>
+    <text x="254" y="284" font-size="16" font-weight="800" fill="#ffffff">Firefly AI</text>
+    <text x="254" y="304" font-size="12" fill="rgba(255,255,255,0.9)">Classroom-Safe AI</text>
+
+    <rect x="38" y="336" width="382" height="118" rx="16" fill="url(#card3)"/>
+    <text x="60" y="388" font-size="30">🚀</text>
+    <text x="106" y="382" font-size="19" font-weight="800" fill="#ffffff">Build Future-Ready Skills</text>
+    <text x="106" y="408" font-size="14" fill="rgba(255,255,255,0.92)">Create, collaborate &amp; share class</text>
+    <text x="106" y="428" font-size="14" fill="rgba(255,255,255,0.92)">projects from any device.</text>
+  </g>
+
+  <!-- Bottom Accent Strip -->
+  <rect x="0" y="710" width="1280" height="10" fill="url(#accent)"/>
+</svg>

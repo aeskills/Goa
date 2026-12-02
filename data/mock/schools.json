@@ -1,0 +1,68 @@
+[
+  {
+    "id": "sch-001",
+    "name": "Government High School, Panaji",
+    "district": "North Goa",
+    "block": "Tiswadi",
+    "classes": [
+      { "id": "cls-6", "label": "Class 6" },
+      { "id": "cls-7", "label": "Class 7" },
+      { "id": "cls-8", "label": "Class 8" }
+    ]
+  },
+  {
+    "id": "sch-002",
+    "name": "Loyola High School, Margao",
+    "district": "South Goa",
+    "block": "Salcete",
+    "classes": [
+      { "id": "cls-6", "label": "Class 6" },
+      { "id": "cls-7", "label": "Class 7" },
+      { "id": "cls-8", "label": "Class 8" }
+    ]
+  },
+  {
+    "id": "sch-003",
+    "name": "Don Bosco High School, Panaji",
+    "district": "North Goa",
+    "block": "Tiswadi",
+    "classes": [
+      { "id": "cls-6", "label": "Class 6" },
+      { "id": "cls-7", "label": "Class 7" },
+      { "id": "cls-8", "label": "Class 8" }
+    ]
+  },
+  {
+    "id": "sch-004",
+    "name": "St. Xavier's High School, Mapusa",
+    "district": "North Goa",
+    "block": "Bardez",
+    "classes": [
+      { "id": "cls-6", "label": "Class 6" },
+      { "id": "cls-7", "label": "Class 7" },
+      { "id": "cls-8", "label": "Class 8" }
+    ]
+  },
+  {
+    "id": "sch-005",
+    "name": "Fatima Convent High School, Margao",
+    "district": "South Goa",
+    "block": "Salcete",
+    "classes": [
+      { "id": "cls-6", "label": "Class 6" },
+      { "id": "cls-7", "label": "Class 7" },
+      { "id": "cls-8", "label": "Class 8" }
+    ]
+  },
+  {
+    "id": "sch-006",
+    "name": "Government High School, Canacona",
+    "district": "South Goa",
+    "block": "Canacona",
+    "classes": [
+      { "id": "cls-6", "label": "Class 6" },
+      { "id": "cls-7", "label": "Class 7" },
+      { "id": "cls-8", "label": "Class 8" }
+    ]
+  }
+]

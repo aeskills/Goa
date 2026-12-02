@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!--
+    NOTE: Crawlers and link previews do not run JavaScript, so the project name is repeated
+    statically below. The single source of truth is APP_NAME in js/config.js — js/main.js
+    re-syncs these tags at runtime. If you rename the project, update the 6 marked lines here
+    and manifest.webmanifest (see README → "Renaming the project").
+  -->
+  <title>Goa X Adobe Express for Education</title><!-- APP_NAME -->
+  <meta name="description" content="Help for students and teachers in Goa: find your Adobe Express login, explore creative activities, train with CPD and download the app.">
+  <meta name="application-name" content="Goa X Adobe Express for Education"><!-- APP_NAME -->
+  <meta name="apple-mobile-web-app-title" content="Goa X Adobe Express">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+
+  <!-- Open Graph / social -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Goa X Adobe Express for Education"><!-- APP_NAME -->
+  <meta property="og:site_name" content="Goa X Adobe Express for Education"><!-- APP_NAME -->
+  <meta property="og:description" content="Find your Adobe Express login, explore creative activities, train with CPD and download the app.">
+  <meta property="og:image" content="assets/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Goa X Adobe Express for Education"><!-- APP_NAME -->
+  <meta name="twitter:description" content="Find your Adobe Express login, explore creative activities, train with CPD and download the app.">
+  <meta name="twitter:image" content="assets/img/og-image.png">
+
+  <!-- Icons & PWA -->
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!--
+  Google Analytics 4 placeholder — not active. To enable, replace G-XXXXXXXXXX and uncomment.
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX', { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+  </script>
+  -->
+
+  <!-- Fonts: Inter, exactly as the AIM portal uses it -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/app.css">
+
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/router.js">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-section="student">
+  <!-- Fixed Goa Sunset Ambient Background -->
+  <div class="site-bg" aria-hidden="true">
+    <div class="site-bg-image"></div>
+    <div class="site-bg-tint"></div>
+  </div>
+
+  <a href="#main-content" class="skip-link" id="skip-link">Skip to main content</a>
+
+  <div id="app-shell" class="app-shell">
+    <div id="header-root"></div>
+
+    <main id="main-content" class="app-main" tabindex="-1">
+      <div id="view-root" class="view-root">
+        <!-- Shown until the first view renders -->
+        <div class="boot-skeleton" aria-hidden="true">
+          <div class="skeleton" style="height:28px;width:180px;margin:0 auto 1rem;border-radius:9999px"></div>
+          <div class="skeleton" style="height:56px;max-width:640px;margin:0 auto 1rem"></div>
+          <div class="skeleton" style="height:20px;max-width:480px;margin:0 auto 2.5rem"></div>
+          <div class="boot-grid">
+            <div class="skeleton" style="height:220px;border-radius:16px"></div>
+            <div class="skeleton" style="height:220px;border-radius:16px"></div>
+            <div class="skeleton" style="height:220px;border-radius:16px"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div id="bottom-nav-root"></div>
+  </div>
+
+  <!-- Drawer and modals mount here (outside the shell so the shell can be made inert) -->
+  <div id="overlay-root"></div>
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+  <div id="route-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript">Goa X Adobe Express for Education needs JavaScript to run. Please enable it in your browser settings.</div>
+  </noscript>
+</body>
+</html>

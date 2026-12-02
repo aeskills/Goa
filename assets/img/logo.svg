@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="exGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eb1000"/>
+      <stop offset="45%" stop-color="#ea0b43"/>
+      <stop offset="100%" stop-color="#7b2ff7"/>
+    </linearGradient>
+    <filter id="logoShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#eb1000" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <!-- Rounded Squircle Badge -->
+  <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#exGrad)" filter="url(#logoShadow)"/>
+  <!-- Subtle glass sheen -->
+  <path d="M 3 14 C 3 6.5 6.5 3 14 3 L 34 3 C 41.5 3 45 6.5 45 14 C 36 17 22 17 3 14 Z" fill="#ffffff" opacity="0.2"/>
+  <!-- Precision Vector "Ex" Mark -->
+  <!-- "E" -->
+  <path d="M 12 16 L 24 16 L 24 19.5 L 16.5 19.5 L 16.5 22 L 23 22 L 23 25.5 L 16.5 25.5 L 16.5 28.5 L 24 28.5 L 24 32 L 12 32 Z" fill="#ffffff"/>
+  <!-- "x" with creative dynamic angle -->
+  <path d="M 26 21 L 29.8 21 L 32.5 25.8 L 35.2 21 L 39 21 L 34.6 27.2 L 39 33.5 L 35.2 33.5 L 32.5 28.8 L 29.8 33.5 L 26 33.5 L 30.4 27.2 Z" fill="#ffffff"/>
+  <!-- Micro creative star sparkle -->
+  <path d="M 38 9 L 38.8 11.2 L 41 12 L 38.8 12.8 L 38 15 L 37.2 12.8 L 35 12 L 37.2 11.2 Z" fill="#ffffff" opacity="0.9"/>
+</svg>

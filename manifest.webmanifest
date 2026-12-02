@@ -1,0 +1,25 @@
+{
+  "name": "Goa X Adobe Express for Education",
+  "short_name": "Goa X Adobe Express",
+  "description": "Help for students and teachers in Goa: find your Adobe Express login, explore creative activities, train with CPD and download the app.",
+  "start_url": "./#/student",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#ffffff",
+  "background_color": "#f8fafc",
+  "icons": [
+    {
+      "src": "assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
