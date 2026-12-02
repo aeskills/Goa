@@ -5,6 +5,8 @@ import { toast } from '../components/Toast.js';
 import { credentialsService } from '../services/credentialsService.js';
 import { downloadMultiSheetXlsx } from '../utils/xlsxWriter.js';
 
+const ALL_GRADES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
+
 function sanitizeFilePart(str) {
   return String(str || '')
     .trim()
@@ -12,13 +14,34 @@ function sanitizeFilePart(str) {
     .replace(/^_+|_+$/g, '');
 }
 
-function buildWorkbookFilename(district, schoolName) {
-  return `${sanitizeFilePart(district)}_${sanitizeFilePart(schoolName)}_Student_Credentials.xlsx`;
+function getSortedGrades(gradeSet) {
+  return ALL_GRADES.filter((g) => gradeSet.has(g));
+}
+
+function buildWorkbookFilename(district, schoolName, sortedGrades) {
+  const base = `${sanitizeFilePart(district)}_${sanitizeFilePart(schoolName)}`;
+  if (sortedGrades.length === ALL_GRADES.length) {
+    return `${base}_All_Classes_Student_Credentials.xlsx`;
+  }
+  if (sortedGrades.length === 1) {
+    return `${base}_Class_${sortedGrades[0]}_Student_Credentials.xlsx`;
+  }
+  return `${base}_Classes_${sortedGrades.join('_')}_Student_Credentials.xlsx`;
+}
+
+function formatTabsSummary(sortedGrades) {
+  if (sortedGrades.length === 0) return 'No classes selected';
+  if (sortedGrades.length === ALL_GRADES.length) return '9 Tabs: Class 4 – Class 12';
+  if (sortedGrades.length === 1) return `1 Tab: Class ${sortedGrades[0]}`;
+  return `${sortedGrades.length} Tabs: ${sortedGrades.map((g) => `Class ${g}`).join(', ')}`;
 }
 
 export default function renderEducatorIdDump({ standalone = false } = {}) {
   let selectedDistrict = 'North Goa';
   let selectedSchool = null;
+  // Default to All Classes (4–12) selected so whole-school download works in 1 click,
+  // while teachers can also clear or toggle individual/multiple classes freely.
+  const selectedGrades = new Set(ALL_GRADES);
 
   const header = standalone
     ? h('section', { class: 'page-header' },
@@ -143,9 +166,110 @@ export default function renderEducatorIdDump({ standalone = false } = {}) {
     schoolSummary);
 
   /* --------------------------------------------------------------------------
-   * STEP 3: DOWNLOAD WHOLE-SCHOOL EXCEL (CLASS 4 TO 12 TABS, ONLY ID & PASS)
+   * STEP 3: SELECT CLASSES (SELECT ALL OR MULTI-SELECT CLASS 4–12)
    * ----------------------------------------------------------------------- */
-  const filePreviewText = h('span', { class: 'dump-file-preview-name' }, 'Select your school to prepare Excel workbook (Class 4 – Class 12 tabs)');
+  const gradeButtons = new Map();
+  const countBadge = h('span', { class: 'class-count-badge' }, 'All 9 Classes');
+
+  const selectAllBtn = h('button', {
+    type: 'button',
+    class: 'select-all-classes-btn is-selected',
+    'aria-pressed': 'true',
+    onClick: () => {
+      clearMessage();
+      if (selectedGrades.size === ALL_GRADES.length) {
+        selectedGrades.clear();
+      } else {
+        ALL_GRADES.forEach((g) => selectedGrades.add(g));
+      }
+      syncClassUi();
+    },
+  },
+  h('span', { class: 'class-check-box', 'aria-hidden': 'true' }, '✓'),
+  h('span', null, 'Select All Classes (4–12)'));
+
+  const clearClassesBtn = h('button', {
+    type: 'button',
+    class: 'clear-classes-btn',
+    onClick: () => {
+      clearMessage();
+      selectedGrades.clear();
+      syncClassUi();
+    },
+  }, 'Clear');
+
+  const gradeGrid = h('div', {
+    class: 'multi-grade-grid',
+    role: 'group',
+    'aria-label': 'Select one, multiple, or all classes from Class 4 to Class 12',
+  },
+  ...ALL_GRADES.map((g) => {
+    const btn = h('button', {
+      type: 'button',
+      class: 'grade-pill-btn multi-grade-pill is-selected',
+      'aria-pressed': 'true',
+      onClick: () => {
+        clearMessage();
+        if (selectedGrades.has(g)) selectedGrades.delete(g);
+        else selectedGrades.add(g);
+        syncClassUi();
+      },
+    },
+    h('span', { class: 'grade-check-dot', 'aria-hidden': 'true' }, '✓'),
+    h('span', null, `Class ${g}`));
+    gradeButtons.set(g, btn);
+    return btn;
+  }));
+
+  function syncClassUi() {
+    const count = selectedGrades.size;
+    const allSelected = count === ALL_GRADES.length;
+
+    selectAllBtn.classList.toggle('is-selected', allSelected);
+    selectAllBtn.setAttribute('aria-pressed', allSelected ? 'true' : 'false');
+    clearClassesBtn.hidden = count === 0;
+
+    if (allSelected) {
+      countBadge.textContent = 'All 9 Classes Selected';
+      countBadge.className = 'class-count-badge is-all';
+    } else if (count === 0) {
+      countBadge.textContent = '0 Selected';
+      countBadge.className = 'class-count-badge is-empty';
+    } else if (count === 1) {
+      const only = getSortedGrades(selectedGrades)[0];
+      countBadge.textContent = `Class ${only} Selected`;
+      countBadge.className = 'class-count-badge is-partial';
+    } else {
+      countBadge.textContent = `${count} Classes Selected`;
+      countBadge.className = 'class-count-badge is-partial';
+    }
+
+    gradeButtons.forEach((btn, g) => {
+      const active = selectedGrades.has(g);
+      btn.classList.toggle('is-selected', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    updateDownloadPreview();
+  }
+
+  const step3Block = h('div', { class: 'cred-step-block cred-step-span-full' },
+    h('div', { class: 'class-step-top-row' },
+      h('div', { class: 'cred-step-header', style: { marginBottom: 0 } },
+        h('span', { class: 'cred-step-badge' }, '3'),
+        h('div', null,
+          h('h4', { class: 'cred-step-title' }, 'Select Classes (Single, Multiple, or All)'),
+          h('p', { class: 'cred-step-desc' }, 'Click individual classes to pick specific grades, or use Select All for the entire school.'))),
+      h('div', { class: 'class-select-controls' },
+        countBadge,
+        selectAllBtn,
+        clearClassesBtn)),
+    gradeGrid);
+
+  /* --------------------------------------------------------------------------
+   * STEP 4: DOWNLOAD EXCEL (.XLSX) WITH CLASSWISE TABS (ONLY ID & PASSWORD)
+   * ----------------------------------------------------------------------- */
+  const filePreviewText = h('span', { class: 'dump-file-preview-name' }, 'Select your school to prepare Excel workbook (9 Tabs: Class 4 – Class 12)');
 
   const downloadBtn = h('button', {
     type: 'button',
@@ -160,22 +284,28 @@ export default function renderEducatorIdDump({ standalone = false } = {}) {
   }, icon('rotate-ccw', { size: 15 }), 'Reset');
 
   function updateDownloadPreview() {
-    if (selectedSchool) {
-      const filename = buildWorkbookFilename(selectedSchool.district, selectedSchool.name);
-      filePreviewText.textContent = `${filename}  (9 Tabs: Class 4 – Class 12)`;
+    const sorted = getSortedGrades(selectedGrades);
+    const tabsText = formatTabsSummary(sorted);
+
+    if (selectedSchool && sorted.length > 0) {
+      const filename = buildWorkbookFilename(selectedSchool.district, selectedSchool.name, sorted);
+      filePreviewText.textContent = `${filename}  (${tabsText})`;
       filePreviewText.classList.add('is-ready');
+    } else if (sorted.length === 0) {
+      filePreviewText.textContent = 'Select at least one class in Step 3 to prepare Excel workbook';
+      filePreviewText.classList.remove('is-ready');
     } else {
-      filePreviewText.textContent = 'Select your school to prepare Excel workbook (Class 4 – Class 12 tabs)';
+      filePreviewText.textContent = `Select your school in Step 2 to prepare Excel workbook (${tabsText})`;
       filePreviewText.classList.remove('is-ready');
     }
   }
 
-  const step3Block = h('div', { class: 'cred-step-block cred-step-span-full' },
+  const step4Block = h('div', { class: 'cred-step-block cred-step-span-full' },
     h('div', { class: 'cred-step-header' },
-      h('span', { class: 'cred-step-badge' }, '3'),
+      h('span', { class: 'cred-step-badge' }, '4'),
       h('div', null,
-        h('h4', { class: 'cred-step-title' }, 'Download Whole-School Student Credentials (Excel)'),
-        h('p', { class: 'cred-step-desc' }, 'Downloads one Excel (.xlsx) file with separate tabs for Class 4 through Class 12 — containing only Student ID and Password columns.'))),
+        h('h4', { class: 'cred-step-title' }, 'Download Student Credentials (Excel)'),
+        h('p', { class: 'cred-step-desc' }, 'Exports one Excel (.xlsx) workbook with a separate tab for each selected class — containing strictly Student ID and Password columns.'))),
     h('div', { class: 'roll-input-row dump-action-row' },
       h('div', { class: 'dump-file-preview', title: 'Generated Excel workbook filename' }, filePreviewText),
       h('div', { class: 'roll-actions-wrap' },
@@ -204,11 +334,12 @@ export default function renderEducatorIdDump({ standalone = false } = {}) {
 
   function resetForm() {
     selectedSchool = null;
+    ALL_GRADES.forEach((g) => selectedGrades.add(g));
     clearMessage();
     renderSchoolSummary();
     schoolSelectApi.clear({ focus: false });
-    updateDownloadPreview();
-    toast('Selection reset.', 'info');
+    syncClassUi();
+    toast('Selection reset to All Classes (4–12).', 'info');
   }
 
   async function handleDownloadExcel() {
@@ -220,6 +351,12 @@ export default function renderEducatorIdDump({ standalone = false } = {}) {
       return;
     }
 
+    const sorted = getSortedGrades(selectedGrades);
+    if (sorted.length === 0) {
+      showMessage('Please select at least one class in Step 3 (or click "Select All Classes").', 'error');
+      return;
+    }
+
     downloadBtn.disabled = true;
     const origHtml = downloadBtn.innerHTML;
     downloadBtn.textContent = 'Generating Excel…';
@@ -227,13 +364,18 @@ export default function renderEducatorIdDump({ standalone = false } = {}) {
     try {
       const wb = await credentialsService.getSchoolCredentialsWorkbook({
         schoolId: selectedSchool.id,
+        grades: sorted,
       });
 
-      const filename = buildWorkbookFilename(wb.district, wb.schoolName);
+      const filename = buildWorkbookFilename(wb.district, wb.schoolName, wb.grades || sorted);
       downloadMultiSheetXlsx(filename, wb.sheets);
 
+      const label = wb.sheets.length === 1
+        ? `1 tab: ${wb.sheets[0].name}`
+        : `${wb.sheets.length} class tabs: ${wb.sheets[0].name} – ${wb.sheets[wb.sheets.length - 1].name}`;
+
       showMessage(
-        `Downloaded ${filename} (${wb.sheets.length} class tabs: Class 4 – Class 12, ${wb.totalStudents} student IDs & passwords).`,
+        `Downloaded ${filename} (${label}, ${wb.totalStudents} student IDs & passwords).`,
         'success',
       );
       toast(`Downloaded ${filename}`, 'success');
@@ -246,15 +388,19 @@ export default function renderEducatorIdDump({ standalone = false } = {}) {
     }
   }
 
+  // Initialize dynamic count badge & preview
+  syncClassUi();
+
   const credsCard = h('div', { class: 'card credentials-card standalone-credentials-card' },
     messageArea,
     h('div', { class: 'cred-steps-flow' },
       step1Block,
       step2Block,
-      step3Block),
+      step3Block,
+      step4Block),
     h('div', { class: 'privacy-note' },
       icon('lock', { size: 18, cls: 'privacy-note-icon' }),
-      h('span', null, 'Each class tab (Class 4 to Class 12) contains strictly Student ID and Password columns — no other student information is included.')));
+      h('span', null, 'Each selected class tab contains strictly Student ID and Password columns — no other student information is included.')));
 
   return h('section', { class: 'credentials-section educator-id-dump-view', id: 'student-id-dump' },
     header,

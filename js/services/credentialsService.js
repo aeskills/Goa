@@ -137,13 +137,13 @@ export const credentialsService = {
   },
 
   /**
-   * Fetch whole-school credentials with classwise sheets (Class 4–12) for Excel (.xlsx) download.
-   * @param {{ schoolId: string }} params
+   * Fetch student credentials with classwise sheets (selected classes or all Class 4–12) for Excel (.xlsx) download.
+   * @param {{ schoolId: string, grades?: Array<number|string> }} params
    */
-  async getSchoolCredentialsWorkbook({ schoolId }) {
+  async getSchoolCredentialsWorkbook({ schoolId, grades }) {
     const adapter = getAdapter();
     if (adapter.getSchoolCredentialsWorkbook) {
-      return adapter.getSchoolCredentialsWorkbook({ schoolId });
+      return adapter.getSchoolCredentialsWorkbook({ schoolId, grades });
     }
     throw new Error('School credentials workbook is not supported by the active data source.');
   },

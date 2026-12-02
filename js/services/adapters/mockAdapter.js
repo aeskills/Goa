@@ -227,11 +227,11 @@ export const mockAdapter = {
   },
 
   /**
-   * Fetch whole-school student credentials organized into classwise tabs (Class 4 to Class 12).
+   * Fetch student credentials organized into classwise tabs for the selected classes (or all Class 4 to Class 12).
    * Strictly ONLY ID and Password columns per tab.
-   * @param {{ schoolId: string }} params
+   * @param {{ schoolId: string, grades?: Array<number|string> }} params
    */
-  async getSchoolCredentialsWorkbook({ schoolId }) {
+  async getSchoolCredentialsWorkbook({ schoolId, grades } = {}) {
     await delay();
     const schools = await loadSchools();
     const school = schools.find((s) => s.id === schoolId || s.udise === schoolId);
@@ -242,12 +242,22 @@ export const mockAdapter = {
       throw err;
     }
 
+    const allGrades = [4, 5, 6, 7, 8, 9, 10, 11, 12];
+    const requested = Array.isArray(grades) && grades.length
+      ? [...new Set(grades.map((g) => parseInt(g, 10)).filter((g) => allGrades.includes(g)))].sort((a, b) => a - b)
+      : allGrades;
+
+    if (!requested.length) {
+      const err = new Error('No classes selected');
+      err.userMessage = 'Please select at least one class (Class 4 to Class 12) before downloading.';
+      throw err;
+    }
+
     const prefix = (school.prefix || 'stu').toLowerCase();
     const domain = school.domain || (school.district === 'South Goa' ? 'sgoaedu.org' : 'ngoaedu.org');
     const maxRoll = Math.max(1, parseInt(school.maxRoll, 10) || 45);
-    const grades = [4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-    const sheets = grades.map((g) => {
+    const sheets = requested.map((g) => {
       const rows = [['ID', 'Password']];
       for (let r = 1; r <= maxRoll; r++) {
         rows.push([`${prefix}${g}a${r}@${domain}`, 'stud@2026']);
@@ -258,7 +268,8 @@ export const mockAdapter = {
     return {
       district: school.district,
       schoolName: school.name,
-      totalStudents: grades.length * maxRoll,
+      grades: requested,
+      totalStudents: requested.length * maxRoll,
       sheets,
     };
   },
