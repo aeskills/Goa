@@ -76,6 +76,19 @@ export const CONFIG = {
     },
   },
 
+  /* --------------------------------------------------------------------------
+   * STUDENT ASSIGNMENT SUBMISSIONS — Google Sheets Apps Script Web App
+   * Paste your deployed Apps Script /exec URL below (see google-apps-script/SETUP.md).
+   * When empty (''), checks & logs against browser localStorage so you can test
+   * duplicate link warnings, the 3–4s blurred verification loader, and Yes/No
+   * certificate download tracking locally before connecting the live Sheet.
+   * ----------------------------------------------------------------------- */
+  submissions: {
+    webAppUrl: 'https://script.google.com/macros/s/AKfycbwgR1fnP-vjF4Kgrb9LWYbpTfiQCn4je3ml2DZzNLzhLefBVNLEovVgbYWWdnEaYILB/exec',
+    minVerifyDurationMs: 3200, // Smooth 3–4 sec blurred screen verification loader
+    timeoutMs: 12000,
+  },
+
   /** Client-side abuse protection (per browser). The real backend must enforce its own limits too. */
   rateLimit: {
     credentials: { max: 10, windowMinutes: 10 }, // login-detail reveals

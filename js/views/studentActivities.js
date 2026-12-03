@@ -5,7 +5,13 @@ import { copyText } from '../utils/clipboard.js';
 import { toast } from '../components/Toast.js';
 import { openModal } from '../components/Modal.js';
 import { openVideoModal } from '../components/VideoPlayer.js';
+import { withVerifyOverlay } from '../components/VerifyLoader.js';
 import { renderCertificateDataUrl } from '../utils/certificateGenerator.js';
+import {
+  submissionService,
+  isValidAdobeUrl,
+  normalizeAdobeUrl,
+} from '../services/submissionService.js';
 
 const ACTIVITIES = [
   {
@@ -98,28 +104,6 @@ const ACTIVITIES = [
   },
 ];
 
-/** Strictly verify that a URL belongs to an official Adobe domain. */
-function isValidAdobeUrl(raw) {
-  const val = String(raw || '').trim();
-  if (!val) return false;
-  let parsed;
-  try {
-    parsed = new URL(val);
-  } catch {
-    return false;
-  }
-  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
-  const host = parsed.hostname.toLowerCase();
-  return (
-    host === 'adobe.com' ||
-    host.endsWith('.adobe.com') ||
-    host === 'adobe.ly' ||
-    host.endsWith('.adobe.ly') ||
-    host === 'adobe.io' ||
-    host.endsWith('.adobe.io')
-  );
-}
-
 function openImageZoom(src, title) {
   openModal({
     title,
@@ -130,11 +114,12 @@ function openImageZoom(src, title) {
   });
 }
 
-function openCertificatePopup({ studentName, schoolName, studentClass, section, refId }) {
+function openCertificatePopup({ studentName, schoolName, studentClass, section, refId, rowNumber, activity1Link }) {
   const dateStr = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
   const dataUrl = renderCertificateDataUrl({ studentName, schoolName, studentClass, section, refId, dateStr });
   const safeName = studentName.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Student';
   const filename = `Creative_Activity_Certificate_${safeName}.png`;
+  let markedDownloaded = false;
 
   const downloadCert = () => {
     const a = document.createElement('a');
@@ -143,6 +128,13 @@ function openCertificatePopup({ studentName, schoolName, studentClass, section, 
     document.body.appendChild(a);
     a.click();
     a.remove();
+
+    // Update Google Sheet column "Certificate Downloaded" from No → Yes
+    if (!markedDownloaded && (rowNumber || activity1Link)) {
+      markedDownloaded = true;
+      submissionService.markCertificateDownloaded({ rowNumber, activity1Link });
+    }
+
     toast('Certificate downloaded!', 'success');
   };
 
@@ -229,13 +221,14 @@ export default function renderStudentActivities({ standalone = true } = {}) {
       h('span', null, 'I agree that my name will be used for my completion certificate. *')));
 
   /* --------------------------------------------------------------------------
-   * 3 SEPARATE ACTIVITY BOXES (EACH WITH ITS OWN INLINE VERIFIED LINK BOX)
+   * 3 SEPARATE ACTIVITY BOXES (EACH WITH INLINE VERIFIED + CROSS-CHECKED LINK)
    * ----------------------------------------------------------------------- */
   const verifyPill = h('span', { class: 'sub-verify-counter' }, '0 / 3 Adobe Links Verified');
   const linkValidators = [];
+  let isCheckingOverlay = false;
 
   function updateVerifiedCount() {
-    const count = linkValidators.filter((lv) => isValidAdobeUrl(lv.input.value)).length;
+    const count = linkValidators.filter((lv) => lv.state === 'verified').length;
     verifyPill.textContent = count === 3 ? '✓ All 3 Adobe Links Verified' : `${count} / 3 Adobe Links Verified`;
     verifyPill.classList.toggle('is-all-valid', count === 3);
   }
@@ -284,8 +277,9 @@ export default function renderStudentActivities({ standalone = true } = {}) {
           }, icon('play', { size: 16 }), 'Watch Video Tutorial')
         : null);
 
-    // Inline Adobe Express link submission input right inside this Activity box
+    // Inline Adobe Express link submission input + dedicated Verify button + live Google Sheet cross-check
     const statusBadge = h('span', { class: 'adobe-link-status' });
+    const inlineWarning = h('div', { class: 'activity-link-warning', hidden: true });
     const linkInput = h('input', {
       type: 'url',
       id: `sub-link-${act.num}`,
@@ -294,34 +288,225 @@ export default function renderStudentActivities({ standalone = true } = {}) {
       placeholder: 'https://new.express.adobe.com/...',
     });
 
-    function validateLive() {
-      const val = linkInput.value.trim();
-      if (!val) {
-        statusBadge.textContent = '';
-        statusBadge.className = 'adobe-link-status';
-        linkInput.classList.remove('is-valid', 'is-invalid');
-        updateVerifiedCount();
-        return false;
+    const verifyBtn = h('button', {
+      type: 'button',
+      class: 'btn btn-primary activity-verify-btn',
+      'aria-label': `Verify ${act.title} link`,
+    },
+    icon('check-circle', { size: 15 }),
+    h('span', null, 'Verify'));
+
+    const tracker = {
+      act,
+      input: linkInput,
+      verifyBtn,
+      state: 'idle', // 'idle' | 'pending' | 'invalid' | 'duplicate' | 'verified'
+      lastCheckedUrl: '',
+      setDuplicateWarning,
+      setInvalidFormatWarning,
+      verifyLinkFull,
+    };
+
+    function showInlineWarning(msg) {
+      inlineWarning.hidden = false;
+      inlineWarning.replaceChildren(
+        icon('alert-circle', { size: 15 }),
+        h('span', null, msg),
+      );
+    }
+
+    function clearInlineWarning() {
+      inlineWarning.hidden = true;
+      inlineWarning.replaceChildren();
+    }
+
+    function setVerifyBtnState(mode) {
+      if (mode === 'verified') {
+        verifyBtn.classList.add('is-verified');
+        verifyBtn.replaceChildren(
+          icon('check-circle', { size: 15 }),
+          h('span', null, 'Verified'),
+        );
+      } else {
+        verifyBtn.classList.remove('is-verified');
+        verifyBtn.replaceChildren(
+          icon('check-circle', { size: 15 }),
+          h('span', null, 'Verify'),
+        );
       }
-      if (isValidAdobeUrl(val)) {
-        statusBadge.textContent = '✓ Verified Adobe link';
-        statusBadge.className = 'adobe-link-status is-valid';
-        linkInput.classList.add('is-valid');
-        linkInput.classList.remove('is-invalid');
-        updateVerifiedCount();
-        return true;
-      }
-      statusBadge.textContent = 'Invalid — must be an official Adobe link (express.adobe.com / adobe.ly)';
+    }
+
+    function setInvalidFormatWarning(msg = submissionService.INVALID_PREFIX_MSG) {
+      tracker.state = 'invalid';
+      tracker.lastCheckedUrl = '';
+      statusBadge.textContent = '⚠ Invalid Adobe Express link';
       statusBadge.className = 'adobe-link-status is-invalid';
       linkInput.classList.add('is-invalid');
       linkInput.classList.remove('is-valid');
+      setVerifyBtnState('default');
+      showInlineWarning(msg);
       updateVerifiedCount();
-      return false;
     }
 
-    linkInput.addEventListener('input', validateLive);
-    linkInput.addEventListener('blur', validateLive);
-    linkValidators.push({ act, input: linkInput, validateLive });
+    function setDuplicateWarning(msg = submissionService.DUPLICATE_WARNING_MSG) {
+      tracker.state = 'duplicate';
+      tracker.lastCheckedUrl = normalizeAdobeUrl(linkInput.value);
+      statusBadge.textContent = '⚠ Link already used';
+      statusBadge.className = 'adobe-link-status is-invalid';
+      linkInput.classList.add('is-invalid');
+      linkInput.classList.remove('is-valid');
+      setVerifyBtnState('default');
+      showInlineWarning(msg);
+      updateVerifiedCount();
+    }
+
+    function setVerifiedOk() {
+      tracker.state = 'verified';
+      tracker.lastCheckedUrl = normalizeAdobeUrl(linkInput.value);
+      statusBadge.textContent = '✓ Verified Adobe Express link';
+      statusBadge.className = 'adobe-link-status is-valid';
+      linkInput.classList.add('is-valid');
+      linkInput.classList.remove('is-invalid');
+      setVerifyBtnState('verified');
+      clearInlineWarning();
+      updateVerifiedCount();
+    }
+
+    function onLinkInputChange() {
+      clearFormMsg();
+      const val = linkInput.value.trim();
+      const norm = normalizeAdobeUrl(val);
+
+      if (!val) {
+        tracker.state = 'idle';
+        tracker.lastCheckedUrl = '';
+        statusBadge.textContent = '';
+        statusBadge.className = 'adobe-link-status';
+        linkInput.classList.remove('is-valid', 'is-invalid');
+        setVerifyBtnState('default');
+        clearInlineWarning();
+        updateVerifiedCount();
+        return;
+      }
+
+      if (norm !== tracker.lastCheckedUrl || tracker.state !== 'verified') {
+        tracker.state = 'pending';
+        statusBadge.textContent = 'Click Verify to check link';
+        statusBadge.className = 'adobe-link-status is-pending';
+        linkInput.classList.remove('is-valid', 'is-invalid');
+        setVerifyBtnState('default');
+        clearInlineWarning();
+        updateVerifiedCount();
+      }
+    }
+
+    /**
+     * Unified 3–4 sec blurred reloader verification triggered by clicking "Verify" (or pressing Enter).
+     * Verifies BOTH: (1) official Adobe Express link format AND (2) originality against Google Sheet!
+     */
+    async function verifyLinkFull() {
+      clearFormMsg();
+      const val = linkInput.value.trim();
+
+      if (!val) {
+        setInvalidFormatWarning(`Please paste your ${act.title} Adobe Express link first, then click Verify.`);
+        linkInput.focus();
+        return false;
+      }
+
+      if (isCheckingOverlay) return false;
+      isCheckingOverlay = true;
+      verifyBtn.disabled = true;
+
+      try {
+        const outcome = await withVerifyOverlay({
+          title: `Verifying ${act.title} Link…`,
+          steps: [
+            'Checking if link is an official Adobe Express URL…',
+            'Cross-checking submission records in Google Sheet…',
+            'Confirming link validity & originality…',
+          ],
+          task: async () => {
+            // Check 1: Official Adobe Express domain check
+            if (!isValidAdobeUrl(val)) {
+              return { status: 'invalid-adobe' };
+            }
+
+            // Check 2: Duplicate inside the same submission form (other 2 activity fields)
+            const norm = normalizeAdobeUrl(val);
+            const sameOnForm = linkValidators.find(
+              (other) => other !== tracker && normalizeAdobeUrl(other.input.value) === norm,
+            );
+            if (sameOnForm) {
+              return {
+                status: 'duplicate-form',
+                message: `Please fill a valid link — this link is already entered in ${sameOnForm.act.title}.`,
+              };
+            }
+
+            // Check 3: Live Google Sheet cross-check
+            const sheetRes = await submissionService.checkLinkUsed(val);
+            if (sheetRes.error) {
+              return { status: 'network-error', message: sheetRes.message };
+            }
+            if (sheetRes.exists) {
+              return {
+                status: 'duplicate-sheet',
+                message: sheetRes.message || submissionService.DUPLICATE_WARNING_MSG,
+              };
+            }
+
+            return { status: 'ok' };
+          },
+        });
+
+        if (outcome.status === 'invalid-adobe') {
+          const msg = submissionService.INVALID_PREFIX_MSG;
+          setInvalidFormatWarning(msg);
+          toast('Invalid link — must start with https://go.adobe., https://new.express.adobe.com/, or https://express.adobe.com/.', 'error');
+          linkInput.focus();
+          return false;
+        }
+
+        if (outcome.status === 'duplicate-form' || outcome.status === 'duplicate-sheet') {
+          const msg = outcome.message || submissionService.DUPLICATE_WARNING_MSG;
+          setDuplicateWarning(msg);
+          toast(msg, 'error');
+          linkInput.focus();
+          return false;
+        }
+
+        if (outcome.status === 'network-error') {
+          tracker.state = 'pending';
+          tracker.lastCheckedUrl = '';
+          statusBadge.textContent = '⚠ Could not verify — retry';
+          statusBadge.className = 'adobe-link-status is-invalid';
+          setVerifyBtnState('default');
+          showInlineWarning(outcome.message || 'Unable to reach Google Sheet right now. Please click Verify again.');
+          toast(outcome.message || 'Unable to reach Google Sheet right now.', 'error');
+          updateVerifiedCount();
+          return false;
+        }
+
+        setVerifiedOk();
+        toast(`Activity ${act.num} Adobe Express link verified!`, 'success');
+        return true;
+      } finally {
+        verifyBtn.disabled = false;
+        isCheckingOverlay = false;
+      }
+    }
+
+    linkInput.addEventListener('input', onLinkInputChange);
+    verifyBtn.addEventListener('click', verifyLinkFull);
+    linkInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        verifyLinkFull();
+      }
+    });
+
+    linkValidators.push(tracker);
 
     const inlineLinkBox = h('div', { class: 'activity-inline-submit' },
       h('div', { class: 'sub-label-row' },
@@ -329,7 +514,10 @@ export default function renderStudentActivities({ standalone = true } = {}) {
           h('span', { class: 'sub-label-emoji', 'aria-hidden': 'true' }, act.emoji),
           act.linkLabel),
         statusBadge),
-      linkInput);
+      h('div', { class: 'activity-link-row' },
+        linkInput,
+        verifyBtn),
+      inlineWarning);
 
     // Right column: Demo Visual
     let demoVisual;
@@ -391,18 +579,20 @@ export default function renderStudentActivities({ standalone = true } = {}) {
   const activityCards = ACTIVITIES.map(buildActivityCard);
 
   /* --------------------------------------------------------------------------
-   * FINAL SUBMIT ASSIGNMENT BAR -> TRIGGERS CERTIFICATE POPUP
+   * FINAL SUBMIT ASSIGNMENT BAR -> CROSS-CHECKS SHEET & OPENS CERTIFICATE POPUP
    * ----------------------------------------------------------------------- */
+  const submitBtn = h('button', { type: 'submit', class: 'btn btn-primary btn-pill sub-submit-btn' },
+    h('span', { 'aria-hidden': 'true' }, '🏆'),
+    h('span', null, 'Submit Assignment & Get Certificate'));
+
   const submitBar = h('div', { class: 'activity-stacked-card assignment-submit-bar' },
     h('div', { class: 'assignment-submit-left' },
       h('div', { class: 'assignment-submit-title-row' },
         h('h3', { class: 'activity-panel-title', style: { margin: 0, fontSize: '1.15rem' } }, 'Ready to Claim Your Certificate?'),
         verifyPill),
       h('p', { class: 'sub-step-sub', style: { margin: '0.2rem 0 0' } },
-        'Once all 3 Adobe Express links are verified, submit your assignment to unlock & download your Goa Completion Certificate.')),
-    h('button', { type: 'submit', class: 'btn btn-primary btn-pill sub-submit-btn' },
-      h('span', { 'aria-hidden': 'true' }, '🏆'),
-      h('span', null, 'Submit Assignment & Get Certificate')));
+        'All 3 Adobe Express links are verified against submission records before unlocking your Certificate of Participation.')),
+    submitBtn);
 
   const assignmentForm = h('form', { class: 'activities-sequential-flow', novalidate: true },
     formMsg,
@@ -410,7 +600,7 @@ export default function renderStudentActivities({ standalone = true } = {}) {
     ...activityCards,
     submitBar);
 
-  assignmentForm.addEventListener('submit', (e) => {
+  assignmentForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearFormMsg();
 
@@ -433,39 +623,123 @@ export default function renderStudentActivities({ standalone = true } = {}) {
       return;
     }
 
-    const results = linkValidators.map((lv) => ({ lv, ok: lv.validateLive() }));
-    const firstBad = results.find((r) => !r.ok);
-    if (firstBad) {
-      showFormMsg(
-        `Please paste a valid official Adobe Express link inside ${firstBad.lv.act.title} (e.g. https://new.express.adobe.com/...).`,
-        'error',
-      );
-      firstBad.lv.input.focus();
-      return;
+    // 1. Ensure all 3 activity links have been filled & verified using their Verify buttons
+    for (const lv of linkValidators) {
+      const val = lv.input.value.trim();
+      if (!val || !isValidAdobeUrl(val)) {
+        lv.setInvalidFormatWarning(
+          `Please paste a valid official Adobe Express link inside ${lv.act.title} and click Verify.`,
+        );
+        showFormMsg(
+          `Please paste a valid official Adobe Express link inside ${lv.act.title} and click Verify.`,
+          'error',
+        );
+        lv.input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        lv.input.focus();
+        return;
+      }
+      if (lv.state === 'duplicate') {
+        showFormMsg(submissionService.DUPLICATE_WARNING_MSG, 'error');
+        lv.input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        lv.input.focus();
+        return;
+      }
+      if (lv.state !== 'verified') {
+        showFormMsg(
+          `Please click the "Verify" button on ${lv.act.title} to verify your link before submitting.`,
+          'error',
+        );
+        lv.verifyBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        lv.verifyBtn.focus();
+        return;
+      }
     }
 
-    const refId = `AE-CA-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-    const record = {
-      refId,
-      studentName,
-      schoolName,
-      studentClass,
-      section,
-      activity1Link: linkValidators[0].input.value.trim(),
-      activity2Link: linkValidators[1].input.value.trim(),
-      activity3Link: linkValidators[2].input.value.trim(),
-      agreed: true,
-      submittedAt: new Date().toISOString(),
-    };
+    // 2. Ensure the 3 links on this form are distinct from one another
+    const seen = new Map();
+    for (const lv of linkValidators) {
+      const norm = normalizeAdobeUrl(lv.input.value);
+      if (seen.has(norm)) {
+        const firstAct = seen.get(norm);
+        const msg = `Please fill a valid link — this link is already used in ${firstAct.title}.`;
+        lv.setDuplicateWarning(msg);
+        showFormMsg(msg, 'error');
+        lv.input.focus();
+        return;
+      }
+      seen.set(norm, lv.act);
+    }
+
+    // 3. Final authoritative cross-check + save to Google Sheet with blurred 3–4s verification reloader
+    if (isCheckingOverlay) return;
+    isCheckingOverlay = true;
+    submitBtn.disabled = true;
 
     try {
-      const prev = JSON.parse(localStorage.getItem('gx_goa_submissions') || '[]');
-      prev.push(record);
-      localStorage.setItem('gx_goa_submissions', JSON.stringify(prev));
-    } catch { /* ignore */ }
+      const result = await withVerifyOverlay({
+        title: 'Verifying & Submitting Assignment…',
+        steps: [
+          'Cross-checking all 3 links against Google Sheet…',
+          'Recording your assignment submission…',
+          'Generating your Certificate of Participation…',
+        ],
+        task: () => submissionService.submitAssignment({
+          studentName,
+          schoolName,
+          studentClass,
+          section,
+          activity1Link: linkValidators[0].input.value.trim(),
+          activity2Link: linkValidators[1].input.value.trim(),
+          activity3Link: linkValidators[2].input.value.trim(),
+          agreed: true,
+        }),
+      });
 
-    toast('Assignment verified! Generating your certificate…', 'success');
-    openCertificatePopup({ studentName, schoolName, studentClass, section, refId });
+      if (!result || !result.ok) {
+        const dupIndices = Array.isArray(result?.duplicates) ? result.duplicates : [];
+        const warnMsg = result?.message || submissionService.DUPLICATE_WARNING_MSG;
+
+        if (dupIndices.length > 0) {
+          dupIndices.forEach((actNum) => {
+            const match = linkValidators.find((lv) => lv.act.num === actNum);
+            if (match) match.setDuplicateWarning(warnMsg);
+          });
+          const firstDup = linkValidators.find((lv) => lv.act.num === dupIndices[0]);
+          if (firstDup) {
+            firstDup.input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstDup.input.focus();
+          }
+        }
+
+        showFormMsg(warnMsg, 'error');
+        toast(warnMsg, 'error');
+        return;
+      }
+
+      // Mark all 3 verified & open downloadable Certificate popup
+      linkValidators.forEach((lv) => {
+        lv.state = 'verified';
+        lv.lastCheckedUrl = normalizeAdobeUrl(lv.input.value);
+      });
+      updateVerifiedCount();
+
+      const refId = `AE-CA-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      toast('Assignment verified & saved! Your certificate is ready.', 'success');
+      openCertificatePopup({
+        studentName,
+        schoolName,
+        studentClass,
+        section,
+        refId,
+        rowNumber: result.rowNumber,
+        activity1Link: linkValidators[0].input.value.trim(),
+      });
+    } catch {
+      showFormMsg('Could not reach the verification server right now. Please check your internet connection and try again.', 'error');
+    } finally {
+      submitBtn.disabled = false;
+      isCheckingOverlay = false;
+    }
   });
 
   // AIM Portal Capsule Banner (high-visibility spotlight directly below Student Activities)
