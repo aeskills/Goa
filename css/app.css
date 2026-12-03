@@ -361,6 +361,9 @@
     padding: 0.32rem 0.65rem 0.32rem 0.45rem;
     font-size: 0.76rem;
   }
+  .header-right {
+    gap: 0.45rem;
+  }
   .yt-callout {
     left: auto;
     right: -28px;
@@ -377,6 +380,18 @@
     left: auto;
     right: 68px;
     transform: rotate(45deg);
+  }
+}
+@media (max-width: 420px) {
+  .header-yt-btn {
+    padding: 0.28rem 0.52rem 0.28rem 0.36rem;
+    font-size: 0.7rem;
+    gap: 0.3rem;
+  }
+  .header-yt-icon {
+    width: 20px;
+    height: 15px;
+    border-radius: 4px;
   }
 }
 
@@ -3683,6 +3698,7 @@ body.has-verify-overlay {
   align-items: center;
   justify-content: center;
   padding: 1.25rem;
+  box-sizing: border-box;
   background: rgba(15, 23, 42, 0.42);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -3785,6 +3801,316 @@ body.has-verify-overlay {
   45% { width: 58%; }
   85% { width: 92%; }
   100% { width: 100%; }
+}
+
+/* ---------- YouTube Channel Arrival Advertisement Modal (@createjoyhappiness) ---------- */
+body.has-yt-promo {
+  overflow: hidden;
+}
+.yt-promo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  box-sizing: border-box;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.yt-promo-overlay.is-open {
+  opacity: 1;
+}
+.yt-promo-card {
+  width: 100%;
+  max-width: 490px;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  margin: auto;
+  border-radius: 26px;
+  background: #ffffff;
+  box-shadow: 0 32px 70px -14px rgba(15, 23, 42, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.25);
+  transform: translateY(18px) scale(0.95);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-sizing: border-box;
+}
+.yt-promo-overlay.is-open .yt-promo-card {
+  transform: translateY(0) scale(1);
+}
+.yt-promo-hero {
+  position: relative;
+  padding: 1.55rem 1.7rem 1.65rem;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(255, 0, 0, 0.42), transparent 52%),
+    radial-gradient(circle at 12% 92%, rgba(168, 85, 247, 0.45), transparent 55%),
+    linear-gradient(135deg, #0f172a 0%, #2e1065 52%, #9f1239 100%);
+  color: #ffffff;
+}
+.yt-promo-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 23, 42, 0.38);
+  color: #ffffff;
+  font-size: 1.25rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+.yt-promo-close:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: scale(1.06);
+}
+.yt-promo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 0.68rem;
+  font-weight: var(--fw-extrabold);
+  letter-spacing: 0.08em;
+  color: #f8fafc;
+  margin-bottom: 1.05rem;
+}
+.yt-promo-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff2e2e;
+  box-shadow: 0 0 0 3px rgba(255, 46, 46, 0.4);
+  animation: ytPromoDotPulse 1.6s ease-in-out infinite;
+}
+@keyframes ytPromoDotPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.8; }
+}
+.yt-promo-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.yt-promo-logo-badge {
+  width: 64px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ff1e1e 0%, #cc0000 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 10px 26px -4px rgba(255, 0, 0, 0.65), 0 0 0 5px rgba(255, 255, 255, 0.14);
+}
+.yt-promo-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.yt-promo-channel-name {
+  font-size: 1.42rem;
+  font-weight: var(--fw-black);
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  line-height: 1.18;
+}
+.yt-promo-handle {
+  font-size: 0.88rem;
+  font-weight: var(--fw-semibold);
+  color: rgba(255, 255, 255, 0.82);
+  margin-top: 0.15rem;
+}
+.yt-promo-body {
+  padding: 1.55rem 1.7rem 1.65rem;
+  text-align: center;
+}
+.yt-promo-title {
+  margin: 0 0 0.55rem;
+  font-size: 1.24rem;
+  font-weight: var(--fw-extrabold);
+  color: var(--color-text-strong);
+  letter-spacing: -0.015em;
+  line-height: 1.28;
+}
+.yt-promo-desc {
+  margin: 0 0 1.1rem;
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+}
+.yt-promo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-bottom: 1.35rem;
+}
+.yt-promo-chip {
+  font-size: 0.76rem;
+  font-weight: var(--fw-bold);
+  color: #334155;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 0.3rem 0.72rem;
+  border-radius: var(--radius-full);
+}
+.yt-promo-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+.yt-promo-sub-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.88rem 1.4rem;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, #ff0000 0%, #d90429 100%);
+  color: #ffffff !important;
+  font-size: 0.98rem;
+  font-weight: var(--fw-extrabold);
+  text-decoration: none !important;
+  box-shadow: 0 12px 28px -6px rgba(255, 0, 0, 0.52);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  box-sizing: border-box;
+}
+.yt-promo-sub-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px -6px rgba(255, 0, 0, 0.65);
+}
+.yt-promo-sub-btn:focus:not(:focus-visible) {
+  outline: none;
+}
+.yt-promo-btn-play {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.yt-promo-skip-btn {
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: var(--fw-semibold);
+  padding: 0.38rem 0.85rem;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+.yt-promo-skip-btn:hover {
+  color: var(--color-text-strong);
+  background: #f1f5f9;
+}
+@media (max-width: 768px) {
+  .yt-promo-card {
+    max-width: 460px;
+    border-radius: 22px;
+  }
+  .yt-promo-close {
+    width: 38px;
+    height: 38px;
+  }
+  .yt-promo-sub-btn {
+    min-height: 46px;
+  }
+  .yt-promo-skip-btn {
+    min-height: 40px;
+  }
+}
+@media (max-width: 480px) {
+  .yt-promo-overlay {
+    padding: 0.75rem;
+  }
+  .yt-promo-card {
+    border-radius: 20px;
+    max-height: calc(100dvh - 1.5rem);
+  }
+  .yt-promo-hero {
+    padding: 1.2rem 1.15rem 1.3rem;
+  }
+  .yt-promo-body {
+    padding: 1.2rem 1.15rem 1.25rem;
+  }
+  .yt-promo-pill {
+    font-size: 0.63rem;
+    padding: 0.22rem 0.62rem;
+    margin-bottom: 0.85rem;
+  }
+  .yt-promo-brand-row {
+    gap: 0.75rem;
+  }
+  .yt-promo-logo-badge {
+    width: 52px;
+    height: 38px;
+    border-radius: 11px;
+  }
+  .yt-promo-channel-name {
+    font-size: 1.15rem;
+  }
+  .yt-promo-handle {
+    font-size: 0.8rem;
+  }
+  .yt-promo-title {
+    font-size: 1.06rem;
+    margin-bottom: 0.45rem;
+  }
+  .yt-promo-desc {
+    font-size: 0.84rem;
+    margin-bottom: 0.9rem;
+  }
+  .yt-promo-chips {
+    gap: 0.35rem;
+    margin-bottom: 1.1rem;
+  }
+  .yt-promo-chip {
+    font-size: 0.72rem;
+    padding: 0.24rem 0.6rem;
+  }
+  .yt-promo-sub-btn {
+    font-size: 0.92rem;
+    padding: 0.78rem 1.1rem;
+  }
+  .verify-loader-card {
+    padding: 1.5rem 1.2rem 1.35rem;
+    border-radius: 20px;
+  }
+}
+@media (max-height: 540px) {
+  .yt-promo-hero {
+    padding: 0.95rem 1.25rem;
+  }
+  .yt-promo-body {
+    padding: 1rem 1.25rem;
+  }
+  .yt-promo-pill {
+    margin-bottom: 0.6rem;
+  }
+  .yt-promo-chips {
+    margin-bottom: 0.85rem;
+  }
 }
 
 .sub-consent-card {
@@ -4171,7 +4497,7 @@ body.has-verify-overlay {
 
 .assignment-submit-left {
   flex: 1;
-  min-width: 240px;
+  min-width: 0;
 }
 
 .assignment-submit-title-row {

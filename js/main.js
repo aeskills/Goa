@@ -1,6 +1,7 @@
 import { CONFIG, APP_NAME } from './config.js';
 import { Navbar } from './components/Navbar.js';
 import { Router } from './router.js';
+import { showYoutubeArrivalPromo } from './components/YoutubePromoModal.js';
 
 // Synchronise title and meta tags with APP_NAME constant from config.js
 function syncMetaBrand() {
@@ -71,6 +72,9 @@ function initApp() {
     .addRoute('*', () => import('./views/notFound.js'));
 
   router.start();
+
+  // Show crisp @createjoyhappiness YouTube channel spotlight on portal arrival
+  showYoutubeArrivalPromo({ delayMs: 450 });
 }
 
 // Run when DOM is ready

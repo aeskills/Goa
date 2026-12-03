@@ -147,11 +147,16 @@ export function Navbar() {
     }
   });
 
-  setTimeout(() => {
-    if (ytDismissedManually) return;
-    ytWrap.classList.add('is-callout-open');
-    ytAutoHideTimer = setTimeout(hideArrivalCallout, 7500);
-  }, 550);
+  // Coordinate with the arrival YouTube spotlight modal: show the subtle navbar callout
+  // right after the user closes the promo (unless they already clicked Subscribe).
+  window.addEventListener('gx:yt-promo-closed', (ev) => {
+    if (ytDismissedManually || ev?.detail?.subscribed) return;
+    setTimeout(() => {
+      if (ytDismissedManually) return;
+      ytWrap.classList.add('is-callout-open');
+      ytAutoHideTimer = setTimeout(hideArrivalCallout, 6500);
+    }, 350);
+  }, { once: true });
 
   const header = h('header', { class: 'app-header' },
     h('div', { class: 'header-container' },
