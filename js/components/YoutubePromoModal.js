@@ -55,7 +55,7 @@ export function showYoutubeArrivalPromo({ delayMs = 450 } = {}) {
         closeBtn,
         h('span', { class: 'yt-promo-pill' },
           h('span', { class: 'yt-promo-live-dot', 'aria-hidden': 'true' }),
-          'OFFICIAL YOUTUBE CHANNEL'),
+          'YOUTUBE CHANNEL'),
         h('div', { class: 'yt-promo-brand-row' },
           h('div', { class: 'yt-promo-logo-badge', 'aria-hidden': 'true' },
             icon('play', { size: 26 })),
