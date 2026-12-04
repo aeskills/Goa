@@ -23,14 +23,14 @@ Connect your Goa X Adobe Express portal to a live Google Sheet in **2 minutes**:
      - `Agreed for Certificate`
      - `Certificate Downloaded` (`No` initially → turns green **`Yes`** automatically when the student clicks **Download Certificate (PNG)**)
 
-## 3. Deploy as Web App
-1. Click **Deploy → New deployment**.
-2. Click the gear icon → choose **Web app**.
-3. Set:
-   - **Description**: `Goa Student Submissions v1`
+## 3. Deploy (or Redeploy) as Web App
+1. For a first-time setup, click **Deploy → New deployment** → gear icon → **Web app**.
+   For updating an existing deployment, click **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**.
+2. Set:
+   - **Description**: `Goa Student Submissions`
    - **Execute as**: `Me`
    - **Who has access**: `Anyone`
-4. Click **Deploy** and copy the **Web app URL** (ends with `/exec`).
+3. Click **Deploy** and copy the **Web app URL** (ends with `/exec`).
 
 ## 4. Connect to the Portal
 1. Open `js/config.js`.
@@ -38,7 +38,7 @@ Connect your Goa X Adobe Express portal to a live Google Sheet in **2 minutes**:
    ```js
    submissions: {
      webAppUrl: 'https://script.google.com/macros/s/YOUR_DEPLOY_ID/exec',
-     minVerifyDurationMs: 3200,
+     minVerifyDurationMs: 2400,
      timeoutMs: 12000,
    },
    ```

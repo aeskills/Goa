@@ -1,9 +1,9 @@
 /**
  * ============================================================================
- *  Full-Screen Frosted Blur Verification Reloader
+ *  Full-Screen Frosted Blur Submission Loader
  * ============================================================================
- *  Blurs the page smoothly and displays an animated reloader card while
- *  cross-checking Adobe Express links against Google Sheets (3–4 sec smooth flow).
+ *  Blurs the page smoothly and displays an animated loader card while
+ *  saving student submissions to Google Sheets and preparing the certificate.
  * ============================================================================
  */
 
@@ -15,9 +15,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let activeOverlayCount = 0;
 
 /**
- * Show a smooth blurred full-screen reloader while `task()` executes.
- * Guarantees a crisp, jitter-free minimum display duration (`minMs`, default 3200ms)
- * so cross-checking feels responsive and intentional without ugly lag flashes.
+ * Show a smooth blurred full-screen loader while `task()` executes.
  *
  * @template T
  * @param {{
@@ -29,11 +27,11 @@ let activeOverlayCount = 0;
  * @returns {Promise<T>}
  */
 export async function withVerifyOverlay({
-  title = 'Verifying Adobe Express Link…',
+  title = 'Submitting Your Activities…',
   steps = [
-    'Validating official Adobe Express link…',
-    'Cross-checking submission records in Google Sheet…',
-    'Confirming link originality…',
+    'Checking all required details…',
+    'Saving your response to Google Sheet…',
+    'Preparing your Certificate of Participation…',
   ],
   minMs = CONFIG.submissions?.minVerifyDurationMs ?? 3200,
   task,

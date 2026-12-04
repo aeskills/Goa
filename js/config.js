@@ -37,7 +37,7 @@ const LINKS = {
   adobeExpressWeb: 'https://new.express.adobe.com/',
   aim: 'https://aeskills.github.io/AIM/',
   cpd: 'https://aeskills.github.io/CPD/?/goa',
-  whyLoginDoc: 'https://www.adobe.com/in/express/spotlight/education?trackingid=XFWLH4MD&mv=email&mv2=instreml',
+  whyLoginDoc: 'https://adobe.ly/Goa',
   youtubeChannel: 'https://www.youtube.com/@createjoyhappiness',
 };
 
@@ -79,13 +79,12 @@ export const CONFIG = {
   /* --------------------------------------------------------------------------
    * STUDENT ASSIGNMENT SUBMISSIONS — Google Sheets Apps Script Web App
    * Paste your deployed Apps Script /exec URL below (see google-apps-script/SETUP.md).
-   * When empty (''), checks & logs against browser localStorage so you can test
-   * duplicate link warnings, the 3–4s blurred verification loader, and Yes/No
-   * certificate download tracking locally before connecting the live Sheet.
+   * When empty (''), logs submissions against browser localStorage so you can test
+   * certificate generation and Yes/No download tracking locally before connecting the live Sheet.
    * ----------------------------------------------------------------------- */
   submissions: {
     webAppUrl: 'https://script.google.com/macros/s/AKfycbwgR1fnP-vjF4Kgrb9LWYbpTfiQCn4je3ml2DZzNLzhLefBVNLEovVgbYWWdnEaYILB/exec',
-    minVerifyDurationMs: 3200, // Smooth 3–4 sec blurred screen verification loader
+    minVerifyDurationMs: 2400, // Smooth blurred screen submission loader
     timeoutMs: 12000,
   },
 
@@ -180,7 +179,7 @@ export const CONFIG = {
     educator: [
       { label: 'Sign Up', icon: 'users', route: '/educator', target: 'how-to-sign-up', primary: true },
       { label: 'Sign In', icon: 'external', href: LINKS.adobeExpressWeb },
-      { label: 'Student Credentials', icon: 'key', route: '/educator', target: 'student-id-dump' },
+      // { label: 'Student Credentials', icon: 'key', route: '/educator', target: 'student-id-dump' },
     ],
   },
 

@@ -22,13 +22,7 @@
  */
 
 var SHEET_NAME = 'Student Submissions';
-var CACHE_KEY_PREFIX = 'AE_GOA_LINKS_SHARD_';
-var CACHE_COUNT_KEY = 'AE_GOA_LINKS_SHARD_COUNT';
-var CACHE_ROW_COUNT_KEY = 'AE_GOA_LINKS_LAST_ROW';
-var CACHE_TTL_SECONDS = 21600; // 6 hours
-var SHARD_MAX_CHARS = 85000;
-var LIVE_READ_ROW_THRESHOLD = 5000; // Live sheet read below 5,000 rows (~80ms)
-
+var NAME_COL = 2;         // Column B (Name of the Student)
 var LINK_COL_START = 6;   // Column F (Activity 1, 2, 3 = Columns F, G, H)
 var DOWNLOAD_COL = 10;    // Column J (Certificate Downloaded)
 
@@ -53,12 +47,11 @@ function setupSheet() {
   var sheet = getOrCreateSheet_();
   removeLegacySubmissionIdCol_(sheet);
   formatHeaderRow_(sheet);
-  rebuildLinkCache_(sheet);
   return 'Setup complete! Sheet "' + SHEET_NAME + '" is ready with 10 columns.';
 }
 
 /**
- * GET handler — ultra-fast duplicate link check (?action=checkLink&url=...)
+ * GET handler — health check (?action=ping)
  */
 function doGet(e) {
   try {
@@ -69,37 +62,6 @@ function doGet(e) {
       return jsonOut_({ ok: true, status: 'ready', sheet: SHEET_NAME, columns: HEADERS.length });
     }
 
-    if (action === 'checkLink') {
-      var rawUrl = String(params.url || '').trim();
-      if (!rawUrl) {
-        return jsonOut_({ ok: true, exists: false });
-      }
-      var hash = hashLink_(normalizeUrl_(rawUrl));
-      var index = getLinkIndex_();
-      var exists = Boolean(index[hash]);
-      return jsonOut_({
-        ok: true,
-        exists: exists,
-        message: exists ? 'Please fill a valid link — this link is already being used.' : '',
-      });
-    }
-
-    if (action === 'checkLinks') {
-      var rawLinks = String(params.urls || '').split('||').filter(Boolean);
-      var idx = getLinkIndex_();
-      var duplicates = [];
-      for (var i = 0; i < rawLinks.length; i++) {
-        if (idx[hashLink_(normalizeUrl_(rawLinks[i]))]) {
-          duplicates.push(i + 1);
-        }
-      }
-      return jsonOut_({
-        ok: true,
-        duplicate: duplicates.length > 0,
-        duplicates: duplicates,
-      });
-    }
-
     return jsonOut_({ ok: false, error: 'Unknown action.' });
   } catch (err) {
     return jsonOut_({ ok: false, error: String(err && err.message ? err.message : err) });
@@ -107,36 +69,13 @@ function doGet(e) {
 }
 
 /**
- * POST handler — handles checkLink, checkLinks, submit, and markDownloaded.
+ * POST handler — handles submit and markDownloaded.
  */
 function doPost(e) {
   try {
     var rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
     var data = JSON.parse(rawBody);
     var action = String(data.action || '').trim();
-
-    if (action === 'checkLink') {
-      var h = hashLink_(normalizeUrl_(data.url || ''));
-      var idx = getLinkIndex_();
-      var exists = Boolean(idx[h]);
-      return jsonOut_({
-        ok: true,
-        exists: exists,
-        message: exists ? 'Please fill a valid link — this link is already being used.' : '',
-      });
-    }
-
-    if (action === 'checkLinks') {
-      var links = Array.isArray(data.links) ? data.links : [];
-      var idx2 = getLinkIndex_();
-      var dups = [];
-      for (var i = 0; i < links.length; i++) {
-        if (links[i] && idx2[hashLink_(normalizeUrl_(links[i]))]) {
-          dups.push(i + 1);
-        }
-      }
-      return jsonOut_({ ok: true, duplicate: dups.length > 0, duplicates: dups });
-    }
 
     if (action === 'submit') {
       return handleSubmit_(data);
@@ -153,7 +92,8 @@ function doPost(e) {
 }
 
 /**
- * Atomically verify all 3 links are unused, then append the 10-column submission row.
+ * Validate required fields and append the 10-column submission row.
+ * Does NOT cross-check or reject duplicate/reused links.
  */
 function handleSubmit_(data) {
   var lock = LockService.getScriptLock();
@@ -162,9 +102,17 @@ function handleSubmit_(data) {
     var sheet = getOrCreateSheet_();
     removeLegacySubmissionIdCol_(sheet);
 
+    var studentName = String(data.studentName || '').trim();
+    var schoolName = String(data.schoolName || '').trim();
+    var studentClass = String(data.studentClass || '').trim();
+    var section = String(data.section || '').trim();
     var link1 = String(data.activity1Link || '').trim();
     var link2 = String(data.activity2Link || '').trim();
     var link3 = String(data.activity3Link || '').trim();
+
+    if (!studentName || !schoolName || !studentClass) {
+      return jsonOut_({ ok: false, error: 'Name, School Name, and Grade / Class are required.' });
+    }
 
     if (!link1 || !link2 || !link3) {
       return jsonOut_({ ok: false, error: 'All three Adobe Express links are required.' });
@@ -173,39 +121,7 @@ function handleSubmit_(data) {
     if (!isValidAdobeExpressLink_(link1) || !isValidAdobeExpressLink_(link2) || !isValidAdobeExpressLink_(link3)) {
       return jsonOut_({
         ok: false,
-        error: 'Invalid link — links must start with https://go.adobe., https://new.express.adobe.com/, or https://express.adobe.com/.',
-      });
-    }
-
-    var n1 = normalizeUrl_(link1);
-    var n2 = normalizeUrl_(link2);
-    var n3 = normalizeUrl_(link3);
-
-    if (n1 === n2 || n1 === n3 || n2 === n3) {
-      return jsonOut_({
-        ok: false,
-        duplicate: true,
-        duplicates: [n1 === n2 ? 2 : 3],
-        message: 'Each activity must have its own unique Adobe Express link.',
-      });
-    }
-
-    var index = getLinkIndex_(sheet);
-    var h1 = hashLink_(n1);
-    var h2 = hashLink_(n2);
-    var h3 = hashLink_(n3);
-
-    var duplicates = [];
-    if (index[h1]) duplicates.push(1);
-    if (index[h2]) duplicates.push(2);
-    if (index[h3]) duplicates.push(3);
-
-    if (duplicates.length > 0) {
-      return jsonOut_({
-        ok: false,
-        duplicate: true,
-        duplicates: duplicates,
-        message: 'Please fill a valid link — this link is already being used.',
+        error: 'Invalid link — links must start with https://go.adobe.com/, https://express.adobe.com/, or https://new.express.adobe.com/.',
       });
     }
 
@@ -213,10 +129,10 @@ function handleSubmit_(data) {
 
     var rowValues = [
       timestamp,
-      String(data.studentName || '').trim(),
-      String(data.schoolName || '').trim(),
-      String(data.studentClass || '').trim(),
-      String(data.section || '').trim(),
+      studentName,
+      schoolName,
+      studentClass,
+      section,
       link1,
       link2,
       link3,
@@ -234,12 +150,6 @@ function handleSubmit_(data) {
       .setFontWeight('bold')
       .setHorizontalAlignment('center');
 
-    // Keep cache fresh for large-scale sheets
-    index[h1] = 1;
-    index[h2] = 1;
-    index[h3] = 1;
-    saveLinkIndexToCache_(index, newRow);
-
     return jsonOut_({
       ok: true,
       rowNumber: newRow,
@@ -254,10 +164,11 @@ function handleSubmit_(data) {
 
 /**
  * Mark a submission's "Certificate Downloaded" column (Col J / col 10) as "Yes".
- * Matches directly by rowNumber + unique Activity 1 Link (with fast bottom-up scan fallback).
+ * Matches directly by rowNumber first (with bottom-up fallback scan).
  */
 function handleMarkDownloaded_(data) {
   var targetUrl = normalizeUrl_(data.activity1Link || '');
+  var targetName = String(data.studentName || '').trim().toLowerCase();
   var hintedRow = parseInt(data.rowNumber, 10) || 0;
   if (!targetUrl && hintedRow < 2) {
     return jsonOut_({ ok: false, error: 'Missing row lookup info.' });
@@ -275,7 +186,7 @@ function handleMarkDownloaded_(data) {
 
     var matchedRow = 0;
 
-    // Fast O(1) check on the hinted row first
+    // Fast O(1) check on the exact submitted rowNumber first
     if (hintedRow >= 2 && hintedRow <= lastRow) {
       var hintedVal = normalizeUrl_(sheet.getRange(hintedRow, LINK_COL_START).getValue());
       if (!targetUrl || hintedVal === targetUrl) {
@@ -283,15 +194,21 @@ function handleMarkDownloaded_(data) {
       }
     }
 
-    // Fallback: scan Activity 1 Link column (Column F) from bottom upward
+    // Fallback: scan bottom-up matching Activity 1 Link (and student name when provided)
     if (!matchedRow && targetUrl) {
-      var colVals = sheet.getRange(2, LINK_COL_START, lastRow - 1, 1).getValues();
-      for (var i = colVals.length - 1; i >= 0; i--) {
-        if (normalizeUrl_(colVals[i][0]) === targetUrl) {
-          matchedRow = i + 2;
-          break;
+      var rows = sheet.getRange(2, NAME_COL, lastRow - 1, LINK_COL_START - NAME_COL + 1).getValues();
+      var linkOffset = LINK_COL_START - NAME_COL;
+      var fallbackLinkRow = 0;
+      for (var i = rows.length - 1; i >= 0; i--) {
+        if (normalizeUrl_(rows[i][linkOffset]) === targetUrl) {
+          if (!fallbackLinkRow) fallbackLinkRow = i + 2;
+          if (!targetName || String(rows[i][0] || '').trim().toLowerCase() === targetName) {
+            matchedRow = i + 2;
+            break;
+          }
         }
       }
+      if (!matchedRow) matchedRow = fallbackLinkRow;
     }
 
     if (!matchedRow) {
@@ -312,7 +229,7 @@ function handleMarkDownloaded_(data) {
 }
 
 /* ============================================================================
- * INTERNAL HELPERS (Sheet Creation, URL Normalization & Live/Cached Lookup)
+ * INTERNAL HELPERS (Sheet Creation & URL Validation)
  * ========================================================================= */
 
 function getOrCreateSheet_() {
@@ -357,29 +274,30 @@ function formatHeaderRow_(sheet) {
 }
 
 /**
- * Strictly allow only the 3 approved Adobe Express link prefixes with a non-empty project path:
- *   1. https://go.adobe.
- *   2. https://new.express.adobe.com/
- *   3. https://express.adobe.com/
+ * Strictly allow only the 3 approved Adobe Express link prefixes with a non-empty project path or query:
+ *   1. https://go.adobe.com/
+ *   2. https://express.adobe.com/
+ *   3. https://new.express.adobe.com/
  */
 function isValidAdobeExpressLink_(raw) {
   var s = String(raw || '').trim();
   if (!s || /\s/.test(s)) return false;
   var lower = s.toLowerCase();
   var okPrefix =
-    lower.indexOf('https://go.adobe.') === 0 ||
-    lower.indexOf('https://new.express.adobe.com/') === 0 ||
-    lower.indexOf('https://express.adobe.com/') === 0;
+    lower.indexOf('https://go.adobe.com/') === 0 ||
+    lower.indexOf('https://express.adobe.com/') === 0 ||
+    lower.indexOf('https://new.express.adobe.com/') === 0;
   if (!okPrefix) return false;
-  var match = s.match(/^https:\/\/([^\/?#]+)(\/[^#?]*)/i);
+  var match = s.match(/^https:\/\/([^\/?#]+)(\/[^#?]*)(\?[^#]*)?/i);
   if (!match) return false;
   var host = match[1].toLowerCase();
   var path = match[2] || '';
+  var query = match[3] || '';
   var validHost =
-    host === 'new.express.adobe.com' ||
+    host === 'go.adobe.com' ||
     host === 'express.adobe.com' ||
-    /^go\.adobe\.[a-z]{2,10}$/.test(host);
-  return validHost && path.length > 1;
+    host === 'new.express.adobe.com';
+  return validHost && (path.length > 1 || query.length > 1);
 }
 
 function normalizeUrl_(raw) {
@@ -393,125 +311,6 @@ function normalizeUrl_(raw) {
   var parts = rest.split('#')[0];
   parts = parts.replace(/\/+$/, '');
   return scheme + host + parts;
-}
-
-function hashLink_(str) {
-  var h1 = 0x811c9dc5;
-  var h2 = 0x9e3779b9;
-  for (var i = 0; i < str.length; i++) {
-    var ch = str.charCodeAt(i);
-    h1 ^= ch;
-    h1 = (h1 + ((h1 << 1) + (h1 << 4) + (h1 << 7) + (h1 << 8) + (h1 << 24))) >>> 0;
-    h2 ^= (ch + i);
-    h2 = (h2 + ((h2 << 1) + (h2 << 4) + (h2 << 7) + (h2 << 8) + (h2 << 24))) >>> 0;
-  }
-  return ('00000000' + h1.toString(16)).slice(-8) + ('00000000' + h2.toString(16)).slice(-8);
-}
-
-function getLinkIndex_(existingSheet) {
-  var sheet = existingSheet || getOrCreateSheet_();
-  removeLegacySubmissionIdCol_(sheet);
-  var lastRow = sheet.getLastRow();
-
-  if (lastRow < 2) {
-    return {};
-  }
-
-  // Below 5,000 rows, read live Columns F:H directly (~80ms) — never stale on manual deletes!
-  if (lastRow <= LIVE_READ_ROW_THRESHOLD) {
-    return readLiveLinksFromSheet_(sheet, lastRow);
-  }
-
-  var cache = CacheService.getScriptCache();
-  var cachedRowCount = parseInt(cache.get(CACHE_ROW_COUNT_KEY) || '0', 10);
-  var shardCountRaw = cache.get(CACHE_COUNT_KEY);
-
-  if (shardCountRaw !== null && cachedRowCount === lastRow) {
-    var shardCount = parseInt(shardCountRaw, 10) || 0;
-    if (shardCount === 0) return {};
-
-    var keys = [];
-    for (var s = 0; s < shardCount; s++) {
-      keys.push(CACHE_KEY_PREFIX + s);
-    }
-    var values = cache.getAll(keys);
-    var map = {};
-    var valid = true;
-
-    for (var k = 0; k < keys.length; k++) {
-      var chunk = values[keys[k]];
-      if (chunk === undefined || chunk === null) {
-        valid = false;
-        break;
-      }
-      var hashes = chunk ? chunk.split(',') : [];
-      for (var j = 0; j < hashes.length; j++) {
-        if (hashes[j]) map[hashes[j]] = 1;
-      }
-    }
-    if (valid) return map;
-  }
-
-  return rebuildLinkCache_(sheet);
-}
-
-function readLiveLinksFromSheet_(sheet, lastRow) {
-  var map = {};
-  var rows = sheet.getRange(2, LINK_COL_START, lastRow - 1, 3).getValues();
-  for (var r = 0; r < rows.length; r++) {
-    for (var c = 0; c < 3; c++) {
-      var val = String(rows[r][c] || '').trim();
-      if (val) {
-        map[hashLink_(normalizeUrl_(val))] = 1;
-      }
-    }
-  }
-  return map;
-}
-
-function rebuildLinkCache_(sheet) {
-  var lastRow = sheet.getLastRow();
-  var map = lastRow >= 2 ? readLiveLinksFromSheet_(sheet, lastRow) : {};
-  saveLinkIndexToCache_(map, lastRow);
-  return map;
-}
-
-function saveLinkIndexToCache_(map, lastRow) {
-  var cache = CacheService.getScriptCache();
-  var keys = Object.keys(map);
-  if (keys.length === 0) {
-    var emptyPayload = {};
-    emptyPayload[CACHE_COUNT_KEY] = '0';
-    emptyPayload[CACHE_ROW_COUNT_KEY] = String(lastRow || 1);
-    cache.putAll(emptyPayload, CACHE_TTL_SECONDS);
-    return;
-  }
-
-  var shards = {};
-  var shardIdx = 0;
-  var current = [];
-  var currentLen = 0;
-
-  for (var i = 0; i < keys.length; i++) {
-    var item = keys[i];
-    if (currentLen + item.length + 1 > SHARD_MAX_CHARS) {
-      shards[CACHE_KEY_PREFIX + shardIdx] = current.join(',');
-      shardIdx++;
-      current = [item];
-      currentLen = item.length;
-    } else {
-      current.push(item);
-      currentLen += item.length + 1;
-    }
-  }
-  if (current.length > 0) {
-    shards[CACHE_KEY_PREFIX + shardIdx] = current.join(',');
-    shardIdx++;
-  }
-
-  shards[CACHE_COUNT_KEY] = String(shardIdx);
-  shards[CACHE_ROW_COUNT_KEY] = String(lastRow || 1);
-  cache.putAll(shards, CACHE_TTL_SECONDS);
 }
 
 function jsonOut_(obj) {
