@@ -43,15 +43,12 @@ export default function renderEducatorIdDump({ standalone = false } = {}) {
   const selectedGrades = new Set();
 
   const header = standalone
-    ? h('section', { class: 'page-header' },
-        h('span', { class: 'hero-badge' }, 'Student Credentials'),
-        h('h1', { class: 'page-title' }, 'Student Credentials'),
-        h('p', { class: 'page-lead' }, 'Get student credentials of your school'))
-    : h('div', { class: 'section-heading-wrap', style: { textAlign: 'center', marginBottom: '1.25rem' } },
-        h('span', { class: 'hero-badge' }, 'Student Credentials'),
-        h('h2', { class: 'section-title', style: { fontSize: '1.85rem' } }, 'Student Credentials'),
-        h('p', { class: 'section-desc', style: { maxWidth: '640px', margin: '0 auto' } },
-          'Get student credentials of your school'));
+    ? h('section', { class: 'page-header credentials-hero-heading' },
+        h('h1', { class: 'page-title credentials-hero-title' }, 'Student Credentials'),
+        h('span', { class: 'credentials-hero-accent', 'aria-hidden': 'true' }))
+    : h('div', { class: 'section-heading-wrap credentials-hero-heading' },
+        h('h1', { class: 'section-title credentials-hero-title' }, 'Student Credentials'),
+        h('span', { class: 'credentials-hero-accent', 'aria-hidden': 'true' }));
 
   const messageArea = h('div', { class: 'flow-message', hidden: true });
 

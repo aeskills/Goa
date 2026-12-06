@@ -395,6 +395,63 @@
   }
 }
 
+/* Standalone /getCredentials/ page header adjustments (right-aligned YouTube callout, no bottom-nav spacer) */
+.get-credentials-page .yt-callout {
+  left: auto;
+  right: 0;
+  transform: translateY(-6px) scale(0.96);
+}
+.get-credentials-page .header-yt-wrap.is-callout-open .yt-callout,
+.get-credentials-page .header-yt-wrap:hover .yt-callout,
+.get-credentials-page .header-yt-wrap:focus-within .yt-callout {
+  transform: translateY(0) scale(1);
+}
+.get-credentials-page .yt-callout-arrow {
+  left: auto;
+  right: 54px;
+  transform: rotate(45deg);
+}
+.get-credentials-page .app-main {
+  padding-bottom: 2.5rem;
+}
+
+/* Highlighted single Student Credentials title block */
+.credentials-hero-heading {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+.credentials-hero-title {
+  margin: 0;
+  font-size: clamp(2.1rem, 4.2vw, 2.85rem) !important;
+  font-weight: var(--fw-black) !important;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  background: linear-gradient(100deg, #1b0b42 0%, #d90429 52%, #6d28d9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 18px rgba(217, 4, 41, 0.14));
+}
+.credentials-hero-accent {
+  display: block;
+  width: 88px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, #eb1000 0%, #ec4899 52%, #7c3aed 100%);
+  margin: 0.65rem auto 0.7rem;
+  box-shadow: 0 4px 14px rgba(235, 16, 0, 0.32);
+}
+.credentials-hero-sub {
+  margin: 0 auto !important;
+  max-width: 600px;
+  font-size: 1rem;
+  font-weight: var(--fw-semibold);
+  color: var(--color-text-secondary);
+}
+
 .menu-btn {
   display: none;
 }
