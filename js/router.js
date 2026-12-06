@@ -8,7 +8,7 @@ const SECTION_MAP = {
   '/student/login': { page: '/student', anchor: 'how-to-login' },
   '/student/activities': { page: '/student', anchor: 'student-activities' },
   '/student/app': { page: '/student', anchor: 'download-app' },
-  '/educator/login': { page: '/educator', anchor: 'teacher-login' },
+  '/educator/login': { page: '/educator', anchor: 'how-to-sign-up' },
   '/educator/cpd': { page: '/educator', anchor: 'teacher-cpd' },
   '/educator/app': { page: '/educator', anchor: 'download-app' },
 };

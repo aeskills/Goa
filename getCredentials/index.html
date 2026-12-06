@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <base href="../">
+  <title>Student Credentials | Goa X Adobe Express for Education</title>
+  <meta name="description" content="Download class-wise or whole-school Student IDs and passwords for Goa X Adobe Express for Education.">
+  <meta name="application-name" content="Goa X Adobe Express for Education">
+  <meta name="apple-mobile-web-app-title" content="Goa X Adobe Express">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Student Credentials | Goa X Adobe Express for Education">
+  <meta property="og:site_name" content="Goa X Adobe Express for Education">
+  <meta property="og:description" content="Get Student Credentials (Class 4 to Class 12) for your Goa school.">
+  <meta property="og:image" content="assets/img/og-image.png">
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/app.css">
+
+  <link rel="modulepreload" href="js/config.js">
+  <script type="module" src="js/getCredentialsMain.js"></script>
+</head>
+<body data-section="educator">
+  <!-- Fixed Goa Sunset Ambient Background -->
+  <div class="site-bg" aria-hidden="true">
+    <div class="site-bg-image"></div>
+    <div class="site-bg-tint"></div>
+  </div>
+
+  <a href="getCredentials/#main-content" class="skip-link" id="skip-link">Skip to main content</a>
+
+  <div id="app-shell" class="app-shell">
+    <div id="header-root"></div>
+
+    <main id="main-content" class="app-main" tabindex="-1">
+      <div id="view-root" class="view-root">
+        <div class="boot-skeleton" aria-hidden="true">
+          <div class="skeleton" style="height:28px;width:180px;margin:0 auto 1rem;border-radius:9999px"></div>
+          <div class="skeleton" style="height:44px;max-width:420px;margin:0 auto 1rem"></div>
+          <div class="skeleton" style="height:20px;max-width:340px;margin:0 auto 2rem"></div>
+          <div class="skeleton" style="height:380px;border-radius:20px"></div>
+        </div>
+      </div>
+    </main>
+
+    <div id="bottom-nav-root"></div>
+  </div>
+
+  <!-- Drawer and modals mount here -->
+  <div id="overlay-root"></div>
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+  <div id="route-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript">Goa X Adobe Express for Education needs JavaScript to run. Please enable it in your browser settings.</div>
+  </noscript>
+</body>
+</html>

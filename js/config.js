@@ -142,7 +142,7 @@ export const CONFIG = {
       groupLabel: 'For Educators',
       home: '/educator',
       items: [
-        { label: 'Teacher Login', short: 'Login', route: '/educator#teacher-login', sectionId: 'teacher-login', icon: 'log-in' },
+        { label: 'How to Sign Up', short: 'Sign Up', route: '/educator#how-to-sign-up', sectionId: 'how-to-sign-up', icon: 'log-in' },
         { label: 'Teacher Training / CPD', short: 'Training', route: '/educator#teacher-cpd', sectionId: 'teacher-cpd', icon: 'presentation' },
         { label: 'Download the App', short: 'Get App', route: '/educator#download-app', sectionId: 'download-app', icon: 'smartphone' },
       ],

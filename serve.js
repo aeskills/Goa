@@ -27,12 +27,21 @@ const server = http.createServer((req, res) => {
   let pathname = decodeURIComponent(parsedUrl.pathname);
   if (pathname === '/') pathname = '/index.html';
 
-  const filePath = path.join(__dirname, pathname);
+  let filePath = path.join(__dirname, pathname);
 
   if (!filePath.startsWith(__dirname)) {
     res.writeHead(403);
     res.end('Forbidden');
     return;
+  }
+
+  if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+    if (!pathname.endsWith('/')) {
+      res.writeHead(302, { Location: `${pathname}/${parsedUrl.search}` });
+      res.end();
+      return;
+    }
+    filePath = path.join(filePath, 'index.html');
   }
 
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {

@@ -10,7 +10,7 @@ export default function renderEducatorHome() {
   // 1. Master Hero Banner
   const heroBanner = ManoharBanner({ section: 'educator' });
 
-  // 2. Section: How to Sign Up (Unified: Sign-Up Guide + Video Walkthrough)
+  // 2. Section: How to Sign Up (Full-width Sign-Up Guide showcase matching CPD layout)
   const signUpSection = AboutProgram();
 
   /* Temporarily commented out — uncomment below to re-enable Educator Student Credentials section:

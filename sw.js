@@ -7,7 +7,7 @@
  * ============================================================================
  */
 
-const CACHE_NAME = 'gx-shell-v2.6.8';
+const CACHE_NAME = 'gx-shell-v2.7.0';
 
 // App shell files to pre-cache on install
 const PRECACHE_ASSETS = [
