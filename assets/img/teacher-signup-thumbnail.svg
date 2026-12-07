@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff7d6"/>
+      <stop offset="45%" stop-color="#ffe3ec"/>
+      <stop offset="100%" stop-color="#ead9ff"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#eb1000"/>
+      <stop offset="100%" stop-color="#c026d3"/>
+    </linearGradient>
+    <linearGradient id="btn" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#eb1000"/>
+      <stop offset="100%" stop-color="#7b2ff7"/>
+    </linearGradient>
+    <linearGradient id="tileA" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="tileB" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="tileC" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#db2777"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff7aa8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ff7aa8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#3b0764" flood-opacity="0.22"/>
+    </filter>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <circle cx="1010" cy="330" r="360" fill="url(#glow)"/>
+  <circle cx="120" cy="650" r="200" fill="#fde68a" opacity="0.35"/>
+
+  <!-- ===== LEFT: Teacher Sign-Up Tutorial Headline ===== -->
+  <g font-family="Inter, 'Segoe UI', Arial, sans-serif">
+    <!-- Badge -->
+    <rect x="70" y="78" width="290" height="46" rx="23" fill="#ffffff" filter="url(#softShadow)"/>
+    <circle cx="100" cy="101" r="11" fill="#eb1000"/>
+    <text x="122" y="108" font-size="18" font-weight="800" fill="#0f172a" letter-spacing="1.4">TEACHER TUTORIAL</text>
+
+    <text x="70" y="208" font-size="66" font-weight="900" fill="#0f172a" letter-spacing="-1.5">How to Sign Up</text>
+    <text x="70" y="282" font-size="66" font-weight="900" fill="url(#red)" letter-spacing="-1.5">Adobe Express</text>
+    <text x="70" y="336" font-size="26" font-weight="700" fill="#334155">Step-by-step free educator registration</text>
+
+    <!-- Steps -->
+    <g font-size="22" font-weight="700" fill="#1e293b">
+      <circle cx="92" cy="408" r="20" fill="#eb1000"/>
+      <text x="92" y="416" font-size="20" font-weight="900" fill="#ffffff" text-anchor="middle">1</text>
+      <text x="128" y="416">Click Sign Up (adobe.ly/Goa)</text>
+
+      <circle cx="92" cy="464" r="20" fill="#c026d3"/>
+      <text x="92" y="472" font-size="20" font-weight="900" fill="#ffffff" text-anchor="middle">2</text>
+      <text x="128" y="472">Register with your school email</text>
+
+      <circle cx="92" cy="520" r="20" fill="#7b2ff7"/>
+      <text x="92" y="528" font-size="20" font-weight="900" fill="#ffffff" text-anchor="middle">3</text>
+      <text x="128" y="528">Activate &amp; start creating for free</text>
+    </g>
+
+    <!-- Goa tag -->
+    <rect x="70" y="586" width="465" height="54" rx="27" fill="#0f172a"/>
+    <text x="302.5" y="621" font-size="21" font-weight="800" fill="#ffffff" text-anchor="middle">Goa <tspan fill="#ff4d3d">X</tspan> Adobe Express for Education</text>
+  </g>
+
+  <!-- ===== RIGHT: Browser mock of the Goa Educator Sign-Up Page ===== -->
+  <g transform="translate(640 92) rotate(-2)" filter="url(#shadow)" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+    <rect x="0" y="0" width="580" height="470" rx="22" fill="#ffffff"/>
+    <!-- Browser bar -->
+    <path d="M0 22 a22 22 0 0 1 22 -22 h536 a22 22 0 0 1 22 22 v28 h-580 z" fill="#f1f5f9"/>
+    <circle cx="28" cy="25" r="7" fill="#ff5f57"/>
+    <circle cx="50" cy="25" r="7" fill="#febc2e"/>
+    <circle cx="72" cy="25" r="7" fill="#28c840"/>
+    <rect x="100" y="13" width="380" height="24" rx="12" fill="#ffffff"/>
+    <text x="118" y="30" font-size="13" font-weight="600" fill="#64748b">adobe.ly/Goa</text>
+
+    <!-- Page hero -->
+    <rect x="14" y="62" width="552" height="214" rx="14" fill="#fff4dc"/>
+    <rect x="14" y="62" width="552" height="214" rx="14" fill="url(#bg)" opacity="0.85"/>
+    <rect x="34" y="82" width="22" height="22" rx="6" fill="#eb1000"/>
+    <text x="45" y="98" font-size="13" font-weight="900" fill="#ffffff" text-anchor="middle">Ex</text>
+    <text x="66" y="99" font-size="14" font-weight="800" fill="#0f172a">Adobe Express for Education</text>
+    <text x="34" y="138" font-size="22" font-weight="900" fill="#0f172a">Educator Account Sign-Up</text>
+    <text x="34" y="166" font-size="18" font-weight="700" fill="#475569">Free creative tools for Goa teachers</text>
+    <!-- Mock email input -->
+    <rect x="34" y="182" width="250" height="26" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="46" y="200" font-size="12" fill="#64748b">teacher@school.edu.in</text>
+    <!-- Highlighted Sign Up CTA -->
+    <rect x="26" y="216" width="174" height="46" rx="23" fill="none" stroke="#eb1000" stroke-width="3.5" stroke-dasharray="8 5"/>
+    <rect x="34" y="222" width="158" height="34" rx="17" fill="url(#btn)"/>
+    <text x="113" y="244" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">Sign Up Free →</text>
+
+    <!-- Classroom illustration -->
+    <rect x="330" y="92" width="210" height="164" rx="16" fill="#ffffff" opacity="0.88"/>
+    <rect x="388" y="168" width="94" height="58" rx="6" fill="#cbd5e1"/>
+    <rect x="378" y="224" width="114" height="8" rx="4" fill="#94a3b8"/>
+    <circle cx="362" cy="160" r="20" fill="#7c4a2d"/>
+    <rect x="346" y="180" width="34" height="46" rx="12" fill="#e2e8f0"/>
+    <circle cx="435" cy="138" r="20" fill="#5b3a26"/>
+    <rect x="419" y="158" width="34" height="14" rx="6" fill="#f8fafc"/>
+    <circle cx="508" cy="160" r="20" fill="#6b4226"/>
+    <rect x="492" y="180" width="34" height="46" rx="12" fill="#e2e8f0"/>
+    <rect x="344" y="104" width="62" height="34" rx="6" fill="#ef4444"/>
+    <rect x="470" y="100" width="58" height="30" rx="6" fill="#a78bfa"/>
+
+    <!-- Feature highlights -->
+    <text x="290" y="308" font-size="16" font-weight="900" fill="#0f172a" text-anchor="middle">Unlock classroom creativity in under 2 minutes.</text>
+
+    <rect x="22" y="324" width="168" height="126" rx="12" fill="url(#tileA)"/>
+    <rect x="206" y="324" width="168" height="126" rx="12" fill="url(#tileB)"/>
+    <rect x="390" y="324" width="168" height="126" rx="12" fill="url(#tileC)"/>
+    <rect x="40" y="346" width="76" height="54" rx="8" fill="#ffffff" opacity="0.88"/>
+    <rect x="224" y="346" width="132" height="54" rx="8" fill="#ffffff" opacity="0.35"/>
+    <rect x="408" y="346" width="96" height="62" rx="8" fill="#ffffff" opacity="0.88"/>
+    <text x="40" y="432" font-size="12" font-weight="800" fill="#ffffff">Lesson templates</text>
+    <text x="224" y="432" font-size="12" font-weight="800" fill="#ffffff">Quick setup</text>
+    <text x="408" y="432" font-size="12" font-weight="800" fill="#ffffff">Classroom-safe AI</text>
+  </g>
+
+  <!-- Cursor clicking Sign Up -->
+  <g transform="translate(822 356)" filter="url(#softShadow)">
+    <circle cx="6" cy="6" r="26" fill="#eb1000" opacity="0.18"/>
+    <circle cx="6" cy="6" r="14" fill="#eb1000" opacity="0.28"/>
+    <path d="M0 0 L0 38 L10 29 L17 45 L24 42 L17 26 L30 26 Z" fill="#0f172a" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+
+  <!-- FREE sticker -->
+  <g transform="translate(1150 610) rotate(-10)" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+    <circle r="62" fill="#eb1000" filter="url(#softShadow)"/>
+    <circle r="52" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="5 5"/>
+    <text y="-4" font-size="30" font-weight="900" fill="#ffffff" text-anchor="middle">FREE</text>
+    <text y="22" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="1">FOR TEACHERS</text>
+  </g>
+</svg>

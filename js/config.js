@@ -177,7 +177,7 @@ export const CONFIG = {
       // { label: 'Download the App', icon: 'smartphone', route: '/student', target: 'download-app' },
     ],
     educator: [
-      { label: 'Sign Up', icon: 'users', route: '/educator', target: 'how-to-sign-up', primary: true },
+      { label: 'Sign Up', icon: 'users', href: 'https://adobe.ly/Goa', primary: true },
       { label: 'Sign In', icon: 'external', href: LINKS.adobeExpressWeb },
       // { label: 'Student Credentials', icon: 'key', route: '/educator', target: 'student-id-dump' },
     ],
@@ -186,12 +186,11 @@ export const CONFIG = {
   aboutProgram: {
     badge: 'For teachers',
     title: 'How to Sign Up',
-    lead: 'Create your free Adobe Express for Education teacher account in minutes.',
-    body: 'Follow the official Adobe Express for Education guide to sign up with your school email and unlock free creative tools for your classroom. Design lesson materials, guide student projects, and explore classroom-safe generative AI in an ad-free environment built for Goa educators.',
-    cta: 'Open Sign Up Guide',
-    docTitle: 'Adobe Express for Education — Teacher Sign Up Guide',
-    url: LINKS.whyLoginDoc,
-    thumbnail: 'assets/img/why-login-doc-thumbnail.svg',
+    lead: 'Watch how to sign up for your free Adobe Express for Education teacher account.',
+    body: 'Follow this quick step-by-step video tutorial to complete your educator sign-up with Adobe Express for Education. Learn how to register using your school email, activate your free account, and unlock ready-to-use classroom templates, lesson activities, and classroom-safe generative AI tools for Goa schools.',
+    videoTitle: 'How to Sign Up for Teachers — Adobe Express for Education',
+    videoUrl: 'https://www.youtube.com/watch?v=5cJ2PbaKm8A',
+    videoPoster: 'assets/img/teacher-signup-thumbnail.svg',
   },
 
   /* ==========================================================================
@@ -405,8 +404,8 @@ export const CONFIG = {
       title: 'Scan to Download App',
       text: 'Point your phone camera at a code to open the store.',
       hint: 'Tap a code to enlarge it',
-      android: { label: 'Android QR', src: 'assets/img/qr-android.png', alt: 'QR code: download Adobe Express on Google Play', store: 'googlePlay' },
-      ios: { label: 'iOS QR', src: 'assets/img/qr-ios.png', alt: 'QR code: download Adobe Express on the App Store', store: 'appStore' },
+      android: { label: 'Android QR', src: 'assets/img/qr-android.png?v=2', alt: 'QR code: download Adobe Express on Google Play', store: 'googlePlay' },
+      ios: { label: 'iOS QR', src: 'assets/img/qr-ios.png?v=2', alt: 'QR code: download Adobe Express on the App Store', store: 'appStore' },
     },
   },
 

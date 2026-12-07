@@ -17,3 +17,4 @@ data/mock/*.xlsx
 data/mock/*.pdf
 data/mock/*.mp4
 data/mock/*.jpeg
+data/mock/*.png
