@@ -2,6 +2,7 @@ import { CONFIG, APP_NAME } from './config.js';
 import { Navbar } from './components/Navbar.js';
 import { Router } from './router.js';
 import { showYoutubeArrivalPromo } from './components/YoutubePromoModal.js';
+import { trackPageView } from './utils/analytics.js';
 
 // Synchronise title and meta tags with APP_NAME constant from config.js
 function syncMetaBrand() {
@@ -54,8 +55,9 @@ function initApp() {
   // Initialise Router
   const router = new Router({
     rootEl: viewRoot,
-    onRouteChange: ({ path, section }) => {
+    onRouteChange: ({ path, section, pageTitle }) => {
       navbar.update({ path, section });
+      trackPageView({ path, title: document.title || pageTitle, section });
     },
   });
 

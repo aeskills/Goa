@@ -2,6 +2,7 @@ import { CONFIG, APP_NAME } from '../config.js';
 import { h } from '../utils/dom.js';
 import { icon } from '../utils/icons.js';
 import { brandName, logo, withX } from '../utils/brand.js';
+import { trackEvent } from '../utils/analytics.js';
 import { lockScroll, unlockScroll, pushLayer, popLayer, trapTab, isTopLayer } from './Modal.js';
 
 const SECTIONS = ['student', 'educator'];
@@ -130,6 +131,7 @@ export function Navbar() {
   });
 
   youtubeBtn.addEventListener('click', () => {
+    trackEvent('youtube_click', { location: 'navbar', section });
     ytDismissedManually = true;
     hideArrivalCallout();
   });

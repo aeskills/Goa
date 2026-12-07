@@ -7,7 +7,7 @@ export default function renderAppDownload({ section = 'student' } = {}) {
   const sectionCfg = section === 'educator' ? CONFIG.educator.appDownload : CONFIG.student.appDownload;
   const mergedCfg = deepMerge(baseCfg, sectionCfg || {});
 
-  const content = AppDownload(mergedCfg);
+  const content = AppDownload(mergedCfg, { section });
   const card = h('div', { class: 'app-download-card' }, content);
   return h('div', { class: 'app-download-view', id: 'download-app' }, card);
 }

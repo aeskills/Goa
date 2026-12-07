@@ -1,6 +1,7 @@
 import { CONFIG } from '../config.js';
 import { h } from '../utils/dom.js';
 import { icon } from '../utils/icons.js';
+import { trackEvent } from '../utils/analytics.js';
 
 export default function renderEducatorCpd({ standalone = true } = {}) {
   const cfg = CONFIG.educator.cpd;
@@ -22,6 +23,7 @@ export default function renderEducatorCpd({ standalone = true } = {}) {
       target: '_blank',
       rel: 'noopener noreferrer',
       'aria-label': `${card.title} — opens in a new tab`,
+      onClick: () => trackEvent('cpd_portal_click', { section: 'educator', location: 'thumbnail' }),
     },
     h('img', {
       src: card.thumbnail,
@@ -43,6 +45,7 @@ export default function renderEducatorCpd({ standalone = true } = {}) {
           href: card.href,
           target: '_blank',
           rel: 'noopener noreferrer',
+          onClick: () => trackEvent('cpd_portal_click', { section: 'educator', location: 'button' }),
         }, card.cta || 'Open CPD Portal', icon('external', { size: 16 })))));
 
   return h('section', { class: 'why-login-section educator-cpd-view', id: 'teacher-cpd' },

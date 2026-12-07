@@ -4,6 +4,7 @@ import { SearchableSelect } from '../components/SearchableSelect.js';
 import { toast } from '../components/Toast.js';
 import { credentialsService } from '../services/credentialsService.js';
 import { downloadMultiSheetXlsx } from '../utils/xlsxWriter.js';
+import { trackEvent } from '../utils/analytics.js';
 
 const ALL_GRADES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -373,6 +374,12 @@ export default function renderEducatorIdDump({ standalone = false } = {}) {
 
       const filename = buildWorkbookFilename(wb.district, wb.schoolName, wb.grades || sorted);
       downloadMultiSheetXlsx(filename, wb.sheets);
+
+      trackEvent('credentials_excel_downloaded', {
+        district: wb.district || selectedDistrict,
+        classes_count: sorted.length,
+        all_classes: sorted.length === ALL_GRADES.length,
+      });
 
       const label = wb.sheets.length === 1
         ? `1 tab: ${wb.sheets[0].name}`

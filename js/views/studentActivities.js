@@ -2,6 +2,7 @@ import { CONFIG } from '../config.js';
 import { h } from '../utils/dom.js';
 import { icon } from '../utils/icons.js';
 import { copyText } from '../utils/clipboard.js';
+import { trackEvent } from '../utils/analytics.js';
 import { toast } from '../components/Toast.js';
 import { openModal } from '../components/Modal.js';
 import { openVideoModal } from '../components/VideoPlayer.js';
@@ -129,6 +130,7 @@ function openCertificatePopup({ studentName, schoolName, studentClass, section, 
     a.remove();
 
     toast('Certificate downloaded!', 'success');
+    trackEvent('certificate_downloaded', { grade: studentClass });
 
     // Wait for the sheet save to finish (if still in flight), then flip "Certificate Downloaded" from No → Yes
     if (!markedDownloaded) {
@@ -357,6 +359,7 @@ export default function renderStudentActivities({ standalone = true } = {}) {
       submitPromise = lastSubmitPromise;
     } else {
       lastSavedKey = submissionKey;
+      trackEvent('assignment_submitted', { grade: studentClass });
       submitPromise = submissionService.submitAssignment({
         studentName,
         schoolName,
@@ -410,6 +413,7 @@ export default function renderStudentActivities({ standalone = true } = {}) {
           'aria-label': `Copy "${idea.title}" prompt`,
           onClick: async () => {
             await copyText(idea.text);
+            trackEvent('activity_idea_copied', { activity_number: act.num });
             toast(`Copied "${idea.title}" idea!`, 'success');
           },
         }, icon('copy', { size: 13 }), 'Copy');
@@ -428,6 +432,7 @@ export default function renderStudentActivities({ standalone = true } = {}) {
         href: act.templateUrl,
         target: '_blank',
         rel: 'noopener noreferrer',
+        onClick: () => trackEvent('activity_template_click', { activity_number: act.num, activity_title: act.title }),
       }, act.ctaLabel, icon('external', { size: 16 })),
       act.videoUrl
         ? h('button', {
@@ -570,6 +575,7 @@ export default function renderStudentActivities({ standalone = true } = {}) {
       }
 
       setSubmittedOk();
+      trackEvent('activity_link_submitted', { activity_number: act.num });
       toast(`Activity ${act.num} submitted!`, 'success');
     }
 
@@ -679,6 +685,7 @@ export default function renderStudentActivities({ standalone = true } = {}) {
       href: CONFIG.links.aim,
       target: '_blank',
       rel: 'noopener noreferrer',
+      onClick: () => trackEvent('aim_portal_click', { section: 'student' }),
     }, h('span', null, 'Click Here'), icon('external', { size: 15 })));
 
   // Spotlight entrance + shimmer highlight as soon as user scrolls to the AIM banner

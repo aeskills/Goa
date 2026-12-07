@@ -2,6 +2,7 @@ import { CONFIG, APP_NAME } from './config.js';
 import { h } from './utils/dom.js';
 import { icon } from './utils/icons.js';
 import { brandName } from './utils/brand.js';
+import { trackPageView, trackEvent } from './utils/analytics.js';
 import renderEducatorIdDump from './views/educatorIdDump.js';
 
 function initServiceWorker() {
@@ -28,6 +29,7 @@ function buildCredentialsHeader() {
     rel: 'noopener noreferrer',
     'aria-label': 'YouTube Tutorials — Subscribe on YouTube to explore Adobe Express independently (opens in a new tab)',
     'aria-describedby': 'yt-tutorials-callout',
+    onClick: () => trackEvent('youtube_click', { location: 'get_credentials_header', section: 'credentials' }),
   },
   h('span', { class: 'header-yt-icon', 'aria-hidden': 'true' }, icon('play', { size: 11 })),
   h('span', null, 'YouTube Tutorials'));
@@ -70,6 +72,13 @@ function initGetCredentialsPage() {
   // Mount the Student Credentials section unmodified
   const credentialsSection = renderEducatorIdDump({ standalone: false });
   viewRoot.replaceChildren(credentialsSection);
+
+  // Track standalone page view in GA4
+  trackPageView({
+    path: '/getCredentials/',
+    title: document.title,
+    section: 'credentials',
+  });
 }
 
 if (document.readyState === 'loading') {

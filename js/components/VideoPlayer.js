@@ -1,5 +1,6 @@
 import { h } from '../utils/dom.js';
 import { icon } from '../utils/icons.js';
+import { trackEvent } from '../utils/analytics.js';
 import { openModal } from './Modal.js';
 
 /**
@@ -87,7 +88,10 @@ export function VideoPlayer({
     const btn = h('button', { type: 'button', class: 'video-poster', 'aria-label': `Play video: ${title}` },
       h('img', { src: poster, alt: '', class: 'video-poster-img', loading: 'lazy', decoding: 'async' }),
       h('span', { class: 'video-poster-play', 'aria-hidden': 'true' }, icon('play', { size: 30 })));
-    btn.addEventListener('click', () => frame.replaceChildren(buildIframe(true)), { once: true });
+    btn.addEventListener('click', () => {
+      trackEvent('video_play', { video_title: title, player_mode: 'inline' });
+      frame.replaceChildren(buildIframe(true));
+    }, { once: true });
     frame.append(btn);
     media = frame;
   } else {
@@ -105,6 +109,7 @@ export function VideoPlayer({
 
 /** Open a video in a modal (falls back to the placeholder if the URL is empty). */
 export function openVideoModal({ url, title = 'Tutorial video', modalTitle = 'Tutorial' } = {}) {
+  trackEvent('video_play', { video_title: title || modalTitle, player_mode: 'modal' });
   return openModal({
     title: modalTitle,
     badge: '🎬 Video guide',

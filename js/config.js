@@ -108,6 +108,12 @@ export const CONFIG = {
     registerOnLocalhost: false, // keep false while developing so caching never hides your edits
   },
 
+  /** Privacy-first Google Analytics 4 (GA4) — strictly zero PII */
+  analytics: {
+    enabled: true,
+    measurementId: 'G-44PNTZ34D0',
+  },
+
   /** document.title becomes "<Page> | Goa X Adobe Express for Education" */
   pageTitles: {
     '/student': 'Student Home',

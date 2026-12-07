@@ -11,6 +11,7 @@
 import { CONFIG } from '../config.js';
 import { h } from '../utils/dom.js';
 import { icon } from '../utils/icons.js';
+import { trackEvent } from '../utils/analytics.js';
 
 let shownThisLoad = false;
 
@@ -98,6 +99,7 @@ export function showYoutubeArrivalPromo({ delayMs = 450 } = {}) {
     closeBtn.addEventListener('click', () => closePromo(false));
     skipBtn.addEventListener('click', () => closePromo(false));
     subscribeLink.addEventListener('click', () => {
+      trackEvent('youtube_subscribe_click', { location: 'arrival_modal' });
       // Allow browser to open the YouTube subscribe tab, then smoothly close the promo card
       setTimeout(() => closePromo(true), 180);
     });

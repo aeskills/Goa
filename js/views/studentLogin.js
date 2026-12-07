@@ -2,6 +2,7 @@ import { CONFIG } from '../config.js';
 import { h } from '../utils/dom.js';
 import { icon } from '../utils/icons.js';
 import { copyText } from '../utils/clipboard.js';
+import { trackEvent } from '../utils/analytics.js';
 import { VideoPlayer } from '../components/VideoPlayer.js';
 import { SearchableSelect } from '../components/SearchableSelect.js';
 import { toast } from '../components/Toast.js';
@@ -46,6 +47,7 @@ export default function renderStudentLogin({ standalone = true } = {}) {
             href: CONFIG.links.adobeExpressWeb,
             target: '_blank',
             rel: 'noopener noreferrer',
+            onClick: () => trackEvent('adobe_login_click', { location: 'student_how_to_login', section: 'student' }),
           }, howCfg.cta || 'Go to Adobe Express Login', icon('external', { size: 16 }))))));
 
   /* --------------------------------------------------------------------------

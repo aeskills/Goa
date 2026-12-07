@@ -2,19 +2,21 @@ import { CONFIG } from '../config.js';
 import { h } from '../utils/dom.js';
 import { withX } from '../utils/brand.js';
 import { icon } from '../utils/icons.js';
+import { trackEvent } from '../utils/analytics.js';
 
 /**
  * Hero banner: title, tagline and quick-action buttons on the left,
  * a highlighted map of Goa (North / South districts) on the right.
  * Buttons come from CONFIG.manoharBanner.student / .educator.
  */
-function actionButton(btn) {
+function actionButton(btn, section) {
   if (btn.textOnly) {
     const href = `#${btn.route}#${btn.target}`;
     return h('a', {
       class: 'hero-text-link',
       href,
       onClick: (e) => {
+        trackEvent('hero_cta_click', { section, label: btn.label, link_type: 'in_page' });
         const el = document.getElementById(btn.target);
         if (el && window.location.hash.startsWith(`#${btn.route}`)) {
           e.preventDefault();
@@ -32,7 +34,13 @@ function actionButton(btn) {
 
   // External link (e.g. Adobe Express login)
   if (btn.href) {
-    return h('a', { class: cls, href: btn.href, target: '_blank', rel: 'noopener noreferrer' },
+    return h('a', {
+      class: cls,
+      href: btn.href,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      onClick: () => trackEvent('hero_cta_click', { section, label: btn.label, link_type: 'external' }),
+    },
       leading,
       h('span', null, btn.label),
       h('span', { class: 'visually-hidden' }, ' (opens in a new tab)'));
@@ -44,6 +52,7 @@ function actionButton(btn) {
     class: cls,
     href,
     onClick: (e) => {
+      trackEvent('hero_cta_click', { section, label: btn.label, link_type: 'in_page' });
       const el = document.getElementById(btn.target);
       if (el && window.location.hash.startsWith(`#${btn.route}`)) {
         e.preventDefault();
@@ -74,6 +83,7 @@ export function ManoharBanner({ section = 'student' } = {}) {
           href: cfg.bottomLoginLink.href,
           target: '_blank',
           rel: 'noopener noreferrer',
+          onClick: () => trackEvent('adobe_login_click', { location: 'student_hero_bottom', section: 'student' }),
         }, cfg.bottomLoginLink.label))
     : null;
 
@@ -82,7 +92,7 @@ export function ManoharBanner({ section = 'student' } = {}) {
     h('h1', { class: 'manohar-hero-title' }, ...withX(cfg.title)),
     h('p', { class: 'hero-tagline' }, cfg.tagline),
     h('div', { class: 'hero-actions', role: 'group', 'aria-label': isEducator ? 'Educator quick links' : 'Student quick links' },
-      ...buttons.map(actionButton)),
+      ...buttons.map((btn) => actionButton(btn, section))),
     bottomLogin);
 
   // Highlighted Goa map with district labels and pulsing beacons

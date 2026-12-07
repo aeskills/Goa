@@ -7,7 +7,7 @@
  * ============================================================================
  */
 
-const CACHE_NAME = 'gx-shell-v2.8.0';
+const CACHE_NAME = 'gx-shell-v2.9.0';
 
 // App shell files to pre-cache on install
 const PRECACHE_ASSETS = [
@@ -24,6 +24,7 @@ const PRECACHE_ASSETS = [
   './js/utils/icons.js',
   './js/utils/brand.js',
   './js/utils/clipboard.js',
+  './js/utils/analytics.js',
   './js/components/Modal.js',
   './js/components/Toast.js',
   './js/components/Skeleton.js',
@@ -44,7 +45,8 @@ function isExcludedFromCache(url) {
     u.includes('action=getcredentials') ||
     u.includes('action=getstudents') ||
     u.includes('googletagmanager.com') ||
-    u.includes('google-analytics.com')
+    u.includes('google-analytics.com') ||
+    u.includes('analytics.google.com')
   );
 }
 
